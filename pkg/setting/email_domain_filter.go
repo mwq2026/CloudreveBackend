@@ -28,7 +28,7 @@ func normalizeEmailDomain(domain string) (string, error) {
 	domain = strings.TrimSpace(domain)
 	domain = strings.TrimSuffix(domain, ".")
 	ascii, err := idna.Lookup.ToASCII(domain)
-	if err != nil || ascii == "" || len(ascii) > 253 {
+	if err != nil || ascii == "" || len(ascii) > 253 || !strings.Contains(ascii, ".") {
 		return "", fmt.Errorf("invalid email domain %q", domain)
 	}
 	ascii = strings.ToLower(ascii)

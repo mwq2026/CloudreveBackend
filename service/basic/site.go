@@ -84,7 +84,7 @@ type Announcement struct {
 }
 
 func pendingAnnouncement(site *setting.SiteBasic, u *ent.User) *Announcement {
-	if u == nil || u.ID == 0 || site == nil || site.Announcement == "" || site.AnnouncementRevision == "" || (u.Settings != nil && u.Settings.SeenAnnouncementRevision == site.AnnouncementRevision) {
+	if u == nil || u.ID == 0 || site == nil || strings.TrimSpace(site.Announcement) == "" || site.AnnouncementRevision == "" || (u.Settings != nil && u.Settings.SeenAnnouncementRevision == site.AnnouncementRevision) {
 		return nil
 	}
 	return &Announcement{Text: site.Announcement, Revision: site.AnnouncementRevision}

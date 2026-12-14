@@ -52,4 +52,13 @@ func TestAnnouncementRevisionChangesOnlyWithContent(t *testing.T) {
 	third := save("")
 	require.NotEqual(t, second, third)
 	require.NotEqual(t, first, save("Hello"))
+
+	// Caller-supplied site_announcement_revision must not overwrite the managed revision.
+	before, err := settings.Get(ctx, "site_announcement_revision")
+	require.NoError(t, err)
+	_, err = (&SetSettingService{Settings: map[string]string{"site_announcement_revision": "forged-rev"}}).SetSetting(c)
+	require.NoError(t, err)
+	after, err := settings.Get(ctx, "site_announcement_revision")
+	require.NoError(t, err)
+	require.Equal(t, before, after)
 }

@@ -238,6 +238,9 @@ type (
 func (s *PatchUserSetting) Patch(c *gin.Context) error {
 	dep := dependency.FromContext(c)
 	u := inventory.UserFromContext(c)
+	if u.Settings == nil {
+		u.Settings = &types.UserSetting{}
+	}
 	userClient := dep.UserClient()
 	saveSetting := false
 

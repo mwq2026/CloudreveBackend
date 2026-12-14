@@ -20,4 +20,6 @@ func TestPendingAnnouncement(t *testing.T) {
 	require.NotNil(t, pendingAnnouncement(site, u))
 	site.Announcement = ""
 	require.Nil(t, pendingAnnouncement(site, u))
+	site.Announcement = "  \n\t  "
+	require.Nil(t, pendingAnnouncement(site, u))
 }

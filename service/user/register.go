@@ -29,12 +29,17 @@ type UserRegisterService struct {
 	Language string `form:"language" json:"language"`
 }
 
+func hasEmailSubAddress(address string) bool {
+	local, _, ok := strings.Cut(address, "@")
+	return ok && strings.Contains(local, "+")
+}
+
 // Register 新用户注册
 func (service *UserRegisterService) Register(c *gin.Context) serializer.Response {
 	dep := dependency.FromContext(c)
 	settings := dep.SettingProvider()
 
-	if settings.DisableSubAddressEmail(c) && strings.Contains(service.UserName, "+") {
+	if settings.DisableSubAddressEmail(c) && hasEmailSubAddress(service.UserName) {
 		return serializer.ErrWithDetails(c, serializer.CodeParamErr, "Sub-address email cannot be used for registration", nil)
 	}
 

@@ -316,6 +316,9 @@ func (s *SetSettingService) SetSetting(c *gin.Context) (map[string]string, error
 		}
 	}
 
+	// site_announcement_revision is server-managed; ignore caller-supplied values.
+	delete(s.Settings, "site_announcement_revision")
+
 	// Assign a fresh revision whenever the announcement changes. Both values
 	// are stored in the same transaction, so dismissals remain per revision.
 	if value, ok := s.Settings["site_announcement"]; ok {

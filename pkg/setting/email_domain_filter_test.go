@@ -39,7 +39,7 @@ func TestParseEmailDomainRules(t *testing.T) {
 		_, err := ParseEmailDomainRules(input)
 		require.NoError(t, err, input)
 	}
-	for _, input := range []string{"*.example.com", "-invalid.com", "foo..com", "example.com/path", "foo@example.com", strings.Repeat("x", 64) + ".com"} {
+	for _, input := range []string{"localhost", "gmail", "*.example.com", "-invalid.com", "foo..com", "example.com/path", "foo@example.com", strings.Repeat("x", 64) + ".com"} {
 		_, err := ParseEmailDomainRules(input)
 		require.Error(t, err, input)
 	}
