@@ -8,6 +8,7 @@ import (
 	"net/url"
 	"time"
 
+	"github.com/cloudreve/Cloudreve/v4/application/constants"
 	"github.com/cloudreve/Cloudreve/v4/application/dependency"
 	"github.com/cloudreve/Cloudreve/v4/ent"
 	"github.com/cloudreve/Cloudreve/v4/inventory"
@@ -271,6 +272,7 @@ type FileResponse struct {
 	Shared        bool                `json:"shared,omitempty"`
 	Capability    *boolset.BooleanSet `json:"capability,omitempty"`
 	Owned         bool                `json:"owned,omitempty"`
+	CanManage     bool                `json:"can_manage,omitempty"`
 	PrimaryEntity string              `json:"primary_entity,omitempty"`
 
 	FolderSummary *fs.FolderSummary `json:"folder_summary,omitempty"`
@@ -375,7 +377,7 @@ func BuildShare(ctx context.Context, s *ent.Share, base *url.URL, hasher hashid.
 		}
 	}
 
-	if requester.ID == owner.ID {
+	if requester.ID == owner.ID || (unlocked && isAdmin(requester)) {
 		res.IsPrivate = s.Password != ""
 		if s.Props != nil {
 			res.ShareView = s.Props.ShareView
@@ -408,6 +410,15 @@ func BuildListResponse(ctx context.Context, u *ent.User, parent fs.File, res *fs
 	return r
 }
 
+func isAdmin(u *ent.User) bool {
+	return u != nil && u.Edges.Group != nil && u.Edges.Group.Permissions != nil && u.Edges.Group.Permissions.Enabled(int(types.GroupPermissionIsAdmin))
+}
+
+// Only the user's personal filesystem is eligible; share views remain read-only.
+func adminCanManageFile(u *ent.User, f fs.File) bool {
+	return isAdmin(u) && f != nil && f.Uri(false) != nil && f.Uri(false).FileSystem() == constants.FileSystemMy
+}
+
 func BuildFileResponse(ctx context.Context, u *ent.User, f fs.File, hasher hashid.Encoder, cap *boolset.BooleanSet) *FileResponse {
 	var owner *ent.User
 	if f != nil {
@@ -430,6 +441,7 @@ func BuildFileResponse(ctx context.Context, u *ent.User, f fs.File, hasher hashi
 		Shared:        f.Shared(),
 		Capability:    cap,
 		Owned:         owner == nil || owner.ID == u.ID,
+		CanManage:     adminCanManageFile(u, f),
 		FolderSummary: f.FolderSummary(),
 		ExtendedInfo:  BuildExtendedInfo(ctx, u, f, hasher),
 		PrimaryEntity: hashid.EncodeEntityID(hasher, f.PrimaryEntityID()),
@@ -457,11 +469,17 @@ func BuildExtendedInfo(ctx context.Context, u *ent.User, f fs.File, hasher hashi
 		}),
 	}
 
-	if u.ID == f.OwnerID() {
-		// Only owner can see the shares settings.
-		ext.Shares = lo.Map(extendedInfo.Shares, func(s *ent.Share, index int) Share {
-			return *BuildShare(ctx, s, base, hasher, u, u, f.DisplayName(), f.Type(), true, false)
-		})
+	if u.ID == f.OwnerID() || adminCanManageFile(u, f) {
+		// Owners and administrators managing a user filesystem can see share settings.
+		owner := f.Owner()
+		if owner == nil && u.ID == f.OwnerID() {
+			owner = u
+		}
+		if owner != nil {
+			ext.Shares = lo.Map(extendedInfo.Shares, func(s *ent.Share, index int) Share {
+				return *BuildShare(ctx, s, base, hasher, u, owner, f.DisplayName(), f.Type(), true, false)
+			})
+		}
 		ext.View = extendedInfo.View
 	}
 

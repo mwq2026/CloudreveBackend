@@ -84,6 +84,17 @@ type DBFS struct {
 	eventHub            eventhub.EventHub
 }
 
+// isAdminUser checks the loaded group permission without trusting missing group data.
+func isAdminUser(u *ent.User) bool {
+	return u != nil && u.Edges.Group != nil && u.Edges.Group.Permissions != nil &&
+		u.Edges.Group.Permissions.Enabled(int(types.GroupPermissionIsAdmin))
+}
+
+func (f *DBFS) canManageOwner(ctx context.Context, ownerID int) bool {
+	_, bypass := ctx.Value(ByPassOwnerCheckCtxKey{}).(bool)
+	return bypass || (f.user != nil && f.user.ID == ownerID) || isAdminUser(f.user)
+}
+
 func (f *DBFS) Recycle() {
 	for _, navigator := range f.navigators {
 		navigator.Recycle()
@@ -172,7 +183,7 @@ func (f *DBFS) List(ctx context.Context, path *fs.URI, opts ...fs.Option) (fs.Fi
 	if o.loadFilePublicMetadata {
 		ctx = context.WithValue(ctx, inventory.LoadFilePublicMetadata{}, true)
 	}
-	if o.loadFileShareIfOwned && parent != nil && parent.OwnerID() == f.user.ID {
+	if o.loadFileShareIfOwned && parent != nil && f.canManageOwner(ctx, parent.OwnerID()) {
 		ctx = context.WithValue(ctx, inventory.LoadFileShare{}, true)
 	}
 
@@ -236,7 +247,7 @@ func (f *DBFS) Capacity(ctx context.Context, u *ent.User) (*fs.Capacity, error) 
 		return nil, serializer.NewError(serializer.CodeDBError, "Failed to get user's group", err)
 	}
 
-	res.Used = f.user.Storage
+	res.Used = u.Storage
 	res.Total = requesterGroup.MaxStorage
 	return res, nil
 }
@@ -416,7 +427,7 @@ func (f *DBFS) Get(ctx context.Context, path *fs.URI, opts ...fs.Option) (fs.Fil
 			EntityStoragePolicies: make(map[int]*ent.StoragePolicy),
 		}
 
-		if f.user.ID == target.OwnerID() {
+		if f.canManageOwner(ctx, target.OwnerID()) {
 			extendedInfo.DirectLinks = target.Model.Edges.DirectLinks
 		}
 
@@ -429,7 +440,7 @@ func (f *DBFS) Get(ctx context.Context, path *fs.URI, opts ...fs.Option) (fs.Fil
 		}
 
 		target.FileExtendedInfo = extendedInfo
-		if target.OwnerID() == f.user.ID || f.user.Edges.Group.Permissions.Enabled(int(types.GroupPermissionIsAdmin)) {
+		if f.canManageOwner(ctx, target.OwnerID()) {
 			target.FileExtendedInfo.Shares = target.Model.Edges.Shares
 			if target.Model.Props != nil {
 				target.FileExtendedInfo.View = target.Model.Props.View
@@ -451,7 +462,7 @@ func (f *DBFS) Get(ctx context.Context, path *fs.URI, opts ...fs.Option) (fs.Fil
 
 	// Calculate folder summary if requested
 	if o.loadFolderSummary && target != nil && target.Type() == types.FileTypeFolder {
-		if _, ok := ctx.Value(ByPassOwnerCheckCtxKey{}).(bool); !ok && target.OwnerID() != f.user.ID {
+		if !f.canManageOwner(ctx, target.OwnerID()) {
 			return nil, fs.ErrOwnerOnly
 		}
 
@@ -547,7 +558,7 @@ func (f *DBFS) Walk(ctx context.Context, path *fs.URI, depth int, walk fs.WalkFu
 	}
 
 	// Require Read permission
-	if _, ok := ctx.Value(ByPassOwnerCheckCtxKey{}).(bool); !ok && target.OwnerID() != f.user.ID {
+	if !f.canManageOwner(ctx, target.OwnerID()) {
 		return fs.ErrOwnerOnly
 	}
 
@@ -702,7 +713,7 @@ func (f *DBFS) getFileByPath(ctx context.Context, navigator Navigator, path *fs.
 
 // initFs initializes the file system for the user.
 func (f *DBFS) initFs(ctx context.Context, uid int) error {
-	f.l.Info("Initialize database file system for user %q", f.user.Email)
+	f.l.Info("Initialize database file system for user ID %d", uid)
 	root, err := f.fileClient.CreateFolder(ctx, nil,
 		&inventory.CreateFolderParameters{
 			Owner: uid,

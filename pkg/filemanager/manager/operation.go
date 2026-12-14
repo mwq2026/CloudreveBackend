@@ -321,8 +321,8 @@ func (l *manager) CreateOrUpdateShare(ctx context.Context, path *fs.URI, args *C
 		return nil, serializer.NewError(serializer.CodeNotFound, "src file not found", err)
 	}
 
-	// Only file owner can share file
-	if file.OwnerID() != l.user.ID {
+	// Owners and administrators can share files.
+	if file.OwnerID() != l.user.ID && (l.user.Edges.Group == nil || l.user.Edges.Group.Permissions == nil || !l.user.Edges.Group.Permissions.Enabled(int(types.GroupPermissionIsAdmin))) {
 		return nil, serializer.NewError(serializer.CodeNoPermissionErr, "permission denied", nil)
 	}
 
