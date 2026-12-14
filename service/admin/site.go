@@ -315,6 +315,11 @@ func (s *SetSettingService) SetSetting(c *gin.Context) (map[string]string, error
 			return nil, serializer.NewError(serializer.CodeParamErr, "Invalid email domain filter rules", err)
 		}
 	}
+	if raw, ok := s.Settings["default_symbolics"]; ok {
+		if _, err := setting.ParseDefaultSymbolics(raw); err != nil {
+			return nil, serializer.NewError(serializer.CodeParamErr, "Invalid default symbolics setting", err)
+		}
+	}
 
 	// site_announcement_revision is server-managed; ignore caller-supplied values.
 	delete(s.Settings, "site_announcement_revision")

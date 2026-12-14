@@ -703,7 +703,7 @@ func (f *DBFS) getFileByPath(ctx context.Context, navigator Navigator, path *fs.
 // initFs initializes the file system for the user.
 func (f *DBFS) initFs(ctx context.Context, uid int) error {
 	f.l.Info("Initialize database file system for user %q", f.user.Email)
-	_, err := f.fileClient.CreateFolder(ctx, nil,
+	root, err := f.fileClient.CreateFolder(ctx, nil,
 		&inventory.CreateFolderParameters{
 			Owner: uid,
 			Name:  inventory.RootFolderName,
@@ -711,6 +711,8 @@ func (f *DBFS) initFs(ctx context.Context, uid int) error {
 	if err != nil {
 		return fmt.Errorf("failed to create root folder: %w", err)
 	}
+
+	f.initDefaultSymbolics(ctx, root, uid)
 
 	return nil
 }

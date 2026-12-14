@@ -28,6 +28,8 @@ type (
 		EmailDomainFilter(ctx context.Context) EmailDomainFilter
 		// DisableSubAddressEmail prevents sign-up with plus-addressed email.
 		DisableSubAddressEmail(ctx context.Context) bool
+		// DefaultSymbolics returns share IDs to create as default shortcuts for new users.
+		DefaultSymbolics(ctx context.Context) []int
 		// AuthnEnabled returns true if Webauthn is enabled.
 		AuthnEnabled(ctx context.Context) bool
 		// RegCaptchaEnabled returns true if registration captcha is enabled.
@@ -876,6 +878,14 @@ func (s *settingProvider) EmailDomainFilter(ctx context.Context) EmailDomainFilt
 
 func (s *settingProvider) DisableSubAddressEmail(ctx context.Context) bool {
 	return s.getBoolean(ctx, "disable_sub_address_email", false)
+}
+
+func (s *settingProvider) DefaultSymbolics(ctx context.Context) []int {
+	ids, err := ParseDefaultSymbolics(s.getString(ctx, "default_symbolics", "[]"))
+	if err != nil {
+		return nil
+	}
+	return ids
 }
 
 func (s *settingProvider) ExposeUserEmail(ctx context.Context) bool {

@@ -30,7 +30,7 @@ func TestInitializeAnnouncementSettingsOnExistingDatabase(t *testing.T) {
 	value, err = settings.Get(ctx, "disable_sub_address_email")
 	require.NoError(t, err)
 	require.Equal(t, "0", value)
-	for key, expected := range map[string]string{"email_domain_filter_mode": "0", "email_domain_filter_rules": ""} {
+	for key, expected := range map[string]string{"email_domain_filter_mode": "0", "email_domain_filter_rules": "", "default_symbolics": "[]"} {
 		value, err = settings.Get(ctx, key)
 		require.NoError(t, err)
 		require.Equal(t, expected, value)

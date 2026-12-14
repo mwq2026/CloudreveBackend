@@ -514,6 +514,7 @@ var DefaultSettings = map[string]string{
 	"email_domain_filter_rules":                  ``,
 	"disable_sub_address_email":                  `0`,
 	"register_enabled":                           `1`,
+	"default_symbolics":                          `[]`,
 	"default_group":                              `2`,
 	"fromName":                                   `Cloudreve`,
 	"mail_keepalive":                             `30`,
