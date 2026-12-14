@@ -218,18 +218,19 @@ func updateAvatarFile(ctx context.Context, u *ent.User, contentType string, file
 
 type (
 	PatchUserSetting struct {
-		Nick                    *string   `json:"nick" binding:"omitempty,min=1,max=255"`
-		Language                *string   `json:"language" binding:"omitempty,min=1,max=255"`
-		PreferredTheme          *string   `json:"preferred_theme" binding:"omitempty,hexcolor|rgb|rgba|hsl"`
-		VersionRetentionEnabled *bool     `json:"version_retention_enabled" binding:"omitempty"`
-		VersionRetentionExt     *[]string `json:"version_retention_ext" binding:"omitempty"`
-		VersionRetentionMax     *int      `json:"version_retention_max" binding:"omitempty,min=0"`
-		CurrentPassword         *string   `json:"current_password" binding:"omitempty,min=4,max=128"`
-		NewPassword             *string   `json:"new_password" binding:"omitempty,min=6,max=128"`
-		TwoFAEnabled            *bool     `json:"two_fa_enabled" binding:"omitempty"`
-		TwoFACode               *string   `json:"two_fa_code" binding:"omitempty"`
-		DisableViewSync         *bool     `json:"disable_view_sync" binding:"omitempty"`
-		ShareLinksInProfile     *string   `json:"share_links_in_profile" binding:"omitempty"`
+		Nick                     *string   `json:"nick" binding:"omitempty,min=1,max=255"`
+		Language                 *string   `json:"language" binding:"omitempty,min=1,max=255"`
+		PreferredTheme           *string   `json:"preferred_theme" binding:"omitempty,hexcolor|rgb|rgba|hsl"`
+		VersionRetentionEnabled  *bool     `json:"version_retention_enabled" binding:"omitempty"`
+		VersionRetentionExt      *[]string `json:"version_retention_ext" binding:"omitempty"`
+		VersionRetentionMax      *int      `json:"version_retention_max" binding:"omitempty,min=0"`
+		CurrentPassword          *string   `json:"current_password" binding:"omitempty,min=4,max=128"`
+		NewPassword              *string   `json:"new_password" binding:"omitempty,min=6,max=128"`
+		TwoFAEnabled             *bool     `json:"two_fa_enabled" binding:"omitempty"`
+		TwoFACode                *string   `json:"two_fa_code" binding:"omitempty"`
+		DisableViewSync          *bool     `json:"disable_view_sync" binding:"omitempty"`
+		ShareLinksInProfile      *string   `json:"share_links_in_profile" binding:"omitempty"`
+		SeenAnnouncementRevision *string   `json:"seen_announcement_revision" binding:"omitempty,uuid"`
 	}
 	PatchUserSettingParamsCtx struct{}
 )
@@ -273,6 +274,11 @@ func (s *PatchUserSetting) Patch(c *gin.Context) error {
 
 	if s.DisableViewSync != nil {
 		u.Settings.DisableViewSync = *s.DisableViewSync
+		saveSetting = true
+	}
+
+	if s.SeenAnnouncementRevision != nil {
+		u.Settings.SeenAnnouncementRevision = *s.SeenAnnouncementRevision
 		saveSetting = true
 	}
 

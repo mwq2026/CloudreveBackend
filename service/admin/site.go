@@ -19,6 +19,7 @@ import (
 	"github.com/cloudreve/Cloudreve/v4/pkg/thumb"
 	"github.com/cloudreve/Cloudreve/v4/pkg/util"
 	"github.com/gin-gonic/gin"
+	"github.com/gofrs/uuid"
 	"github.com/samber/lo"
 )
 
@@ -302,6 +303,22 @@ func (s *SetSettingService) SetSetting(c *gin.Context) (map[string]string, error
 	for _, preprocessor := range allPreprocessors {
 		if err := preprocessor(c, s.Settings); err != nil {
 			return nil, serializer.NewError(serializer.CodeParamErr, "Failed to validate settings", err)
+		}
+	}
+
+	// Assign a fresh revision whenever the announcement changes. Both values
+	// are stored in the same transaction, so dismissals remain per revision.
+	if value, ok := s.Settings["site_announcement"]; ok {
+		old, err := settingClient.Get(c, "site_announcement")
+		if err != nil {
+			return nil, serializer.NewError(serializer.CodeDBError, "Failed to get announcement", err)
+		}
+		if value != old {
+			revision, err := uuid.NewV4()
+			if err != nil {
+				return nil, serializer.NewError(serializer.CodeInternalSetting, "Failed to generate announcement revision", err)
+			}
+			s.Settings["site_announcement_revision"] = revision.String()
 		}
 	}
 

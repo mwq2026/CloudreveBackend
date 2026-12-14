@@ -28,6 +28,7 @@ type SiteConfig struct {
 	LogoLight      string                  `json:"logo_light,omitempty"`
 	CustomNavItems []setting.CustomNavItem `json:"custom_nav_items,omitempty"`
 	CustomHTML     *setting.CustomHTML     `json:"custom_html,omitempty"`
+	Announcement   *Announcement           `json:"announcement,omitempty"`
 
 	// Login Section
 	LoginCaptcha     bool                `json:"login_captcha,omitempty"`
@@ -75,6 +76,18 @@ type SiteConfig struct {
 	//WopiExts             []string            `json:"wopi_exts"`
 	//AppFeedbackLink      string              `json:"app_feedback"`
 	//AppForumLink         string              `json:"app_forum"`
+}
+
+type Announcement struct {
+	Text     string `json:"text"`
+	Revision string `json:"revision"`
+}
+
+func pendingAnnouncement(site *setting.SiteBasic, u *ent.User) *Announcement {
+	if u == nil || u.ID == 0 || site == nil || site.Announcement == "" || site.AnnouncementRevision == "" || (u.Settings != nil && u.Settings.SeenAnnouncementRevision == site.AnnouncementRevision) {
+		return nil
+	}
+	return &Announcement{Text: site.Announcement, Revision: site.AnnouncementRevision}
 }
 
 type (
@@ -210,6 +223,7 @@ func (s *GetSettingService) GetSiteConfig(c *gin.Context) (*SiteConfig, error) {
 		AppPromotion:    appSetting.Promotion,
 		CustomNavItems:  customNavItems,
 		CustomHTML:      customHTML,
+		Announcement:    pendingAnnouncement(siteBasic, u),
 	}, nil
 }
 

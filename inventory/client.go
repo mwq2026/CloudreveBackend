@@ -10,6 +10,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/cloudreve/Cloudreve/v4/ent"
 	_ "github.com/cloudreve/Cloudreve/v4/ent/runtime"
+	entsetting "github.com/cloudreve/Cloudreve/v4/ent/setting"
 	"github.com/cloudreve/Cloudreve/v4/inventory/debug"
 	"github.com/cloudreve/Cloudreve/v4/pkg/cache"
 	"github.com/cloudreve/Cloudreve/v4/pkg/conf"
@@ -38,6 +39,15 @@ func InitializeDBClient(l logging.Logger,
 		}
 	} else {
 		l.Info("Database schema is up to date.")
+	}
+
+	// Existing installations may already have the current schema version.
+	// Ensure the new settings exist without overwriting administrator values.
+	for _, key := range []string{"site_announcement", "site_announcement_revision"} {
+		if err := client.Setting.Create().SetName(key).SetValue("").
+			OnConflictColumns(entsetting.FieldName).Ignore().Exec(ctx); err != nil {
+			return nil, fmt.Errorf("failed to initialize setting %s: %w", key, err)
+		}
 	}
 
 	//createMockData(client, ctx)

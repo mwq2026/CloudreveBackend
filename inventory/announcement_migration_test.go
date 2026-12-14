@@ -1,0 +1,32 @@
+package inventory
+
+import (
+	"context"
+	"path/filepath"
+	"testing"
+
+	"github.com/cloudreve/Cloudreve/v4/ent/enttest"
+	"github.com/cloudreve/Cloudreve/v4/pkg/logging"
+	"github.com/stretchr/testify/require"
+)
+
+func TestInitializeAnnouncementSettingsOnExistingDatabase(t *testing.T) {
+	ctx := context.Background()
+	client := enttest.Open(t, "sqlite3", filepath.Join(t.TempDir(), "announcement.db"))
+	t.Cleanup(func() { require.NoError(t, client.Close()) })
+	require.NoError(t, client.Setting.Create().SetName(DBVersionPrefix+"4.0.0").SetValue("installed").Exec(ctx))
+	require.NoError(t, client.Setting.Create().SetName("site_announcement").SetValue("keep me").Exec(ctx))
+	logger := logging.NewConsoleLogger(logging.LevelError)
+
+	_, err := InitializeDBClient(logger, client, nil, "4.0.0")
+	require.NoError(t, err)
+	settings := NewSettingClient(client, nil)
+	value, err := settings.Get(ctx, "site_announcement")
+	require.NoError(t, err)
+	require.Equal(t, "keep me", value)
+	value, err = settings.Get(ctx, "site_announcement_revision")
+	require.NoError(t, err)
+	require.Equal(t, "", value)
+	_, err = InitializeDBClient(logger, client, nil, "4.0.0")
+	require.NoError(t, err)
+}
