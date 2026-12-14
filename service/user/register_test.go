@@ -29,12 +29,16 @@ import (
 
 type registrationTestSettings struct {
 	setting.Provider
-	activation bool
-	groupID    int
+	activation        bool
+	disableSubAddress bool
+	groupID           int
 }
 
 func (s *registrationTestSettings) EmailActivationEnabled(context.Context) bool { return s.activation }
-func (s *registrationTestSettings) DefaultGroup(context.Context) int            { return s.groupID }
+func (s *registrationTestSettings) DisableSubAddressEmail(context.Context) bool {
+	return s.disableSubAddress
+}
+func (s *registrationTestSettings) DefaultGroup(context.Context) int { return s.groupID }
 func (*registrationTestSettings) SiteURL(context.Context) *url.URL {
 	return &url.URL{Scheme: "https", Host: "cloudreve.example"}
 }
@@ -298,4 +302,35 @@ func TestRegistrationWithActivationDisabled(t *testing.T) {
 	require.Equal(t, serializer.CodeInvalidSign, f.activate(t, oldLink).Code)
 	require.Zero(t, f.activate(t, f.mail.links[1]).Code)
 	require.NoError(t, inventory.CheckPassword(f.user(t, "pending@example.com"), "OwnerPass9"))
+}
+
+func TestRegisterSubAddressPolicy(t *testing.T) {
+	for _, activation := range []bool{false, true} {
+		t.Run(fmt.Sprintf("activation=%v", activation), func(t *testing.T) {
+			f := newRegistrationFixture(t)
+			f.settings.activation = activation
+			f.settings.disableSubAddress = true
+			for _, address := range []string{"test+tag@example.com", "TEST+TAG@example.com"} {
+				res := f.register(address, "Password123")
+				require.Equal(t, serializer.CodeParamErr, res.Code)
+				require.Contains(t, res.Msg, "Sub-address")
+				_, err := f.users.GetByEmail(context.Background(), address)
+				require.True(t, ent.IsNotFound(err))
+			}
+			require.Empty(t, f.mail.links)
+			res := f.register("ordinary@example.com", "Password123")
+			if activation {
+				require.Equal(t, serializer.CodeNotFullySuccess, res.Code)
+			} else {
+				require.Zero(t, res.Code)
+			}
+			f.settings.disableSubAddress = false
+			res = f.register("allowed+tag@example.com", "Password123")
+			if activation {
+				require.Equal(t, serializer.CodeNotFullySuccess, res.Code)
+			} else {
+				require.Zero(t, res.Code)
+			}
+		})
+	}
 }

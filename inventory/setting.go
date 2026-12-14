@@ -510,6 +510,7 @@ var DefaultSettings = map[string]string{
 	"pwa_display":                                "standalone",
 	"pwa_theme_color":                            "#000000",
 	"pwa_background_color":                       "#ffffff",
+	"disable_sub_address_email":                  `0`,
 	"register_enabled":                           `1`,
 	"default_group":                              `2`,
 	"fromName":                                   `Cloudreve`,

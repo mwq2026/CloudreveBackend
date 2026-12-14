@@ -34,6 +34,10 @@ func (service *UserRegisterService) Register(c *gin.Context) serializer.Response
 	dep := dependency.FromContext(c)
 	settings := dep.SettingProvider()
 
+	if settings.DisableSubAddressEmail(c) && strings.Contains(service.UserName, "+") {
+		return serializer.ErrWithDetails(c, serializer.CodeParamErr, "Sub-address email cannot be used for registration", nil)
+	}
+
 	isEmailRequired := settings.EmailActivationEnabled(c)
 	args := &inventory.NewUserArgs{
 		Email:         strings.ToLower(service.UserName),
