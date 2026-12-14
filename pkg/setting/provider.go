@@ -356,9 +356,13 @@ func (s *settingProvider) FileViewers(ctx context.Context) []types.ViewerGroup {
 }
 
 func (s *settingProvider) AppSetting(ctx context.Context) *AppSetting {
+	feedback, _ := NormalizeAppLink(s.getString(ctx, "app_feedback", ""))
+	forum, _ := NormalizeAppLink(s.getString(ctx, "app_forum", ""))
 	return &AppSetting{
 		Promotion:        s.getBoolean(ctx, "show_app_promotion", false),
 		DesktopPromotion: s.getBoolean(ctx, "show_desktop_app_promotion", false),
+		FeedbackLink:     feedback,
+		ForumLink:        forum,
 	}
 }
 

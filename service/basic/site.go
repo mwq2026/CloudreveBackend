@@ -64,8 +64,10 @@ type SiteConfig struct {
 	ThumbExts []string `json:"thumb_exts,omitempty"`
 
 	// App settings
-	AppPromotion        bool `json:"app_promotion,omitempty"`
-	DesktopAppPromotion bool `json:"desktop_app_promotion,omitempty"`
+	AppPromotion        bool   `json:"app_promotion,omitempty"`
+	DesktopAppPromotion bool   `json:"desktop_app_promotion,omitempty"`
+	AppFeedbackLink     string `json:"app_feedback,omitempty"`
+	AppForumLink        string `json:"app_forum,omitempty"`
 
 	//EmailActive          bool      `json:"emailActive"`
 	//QQLogin              bool      `json:"QQLogin"`
@@ -74,8 +76,6 @@ type SiteConfig struct {
 	//HomepageViewMethod   string    `json:"home_view_method"`
 	//ShareViewMethod      string    `json:"share_view_method"`
 	//WopiExts             []string            `json:"wopi_exts"`
-	//AppFeedbackLink      string              `json:"app_feedback"`
-	//AppForumLink         string              `json:"app_forum"`
 }
 
 type Announcement struct {
@@ -150,6 +150,8 @@ func (s *GetSettingService) GetSiteConfig(c *gin.Context) (*SiteConfig, error) {
 		return &SiteConfig{
 			AppPromotion:        appSetting.Promotion,
 			DesktopAppPromotion: appSetting.DesktopPromotion,
+			AppFeedbackLink:     appSetting.FeedbackLink,
+			AppForumLink:        appSetting.ForumLink,
 		}, nil
 	case "thumb":
 		// Return supported thumbnail extensions from enabled generators.

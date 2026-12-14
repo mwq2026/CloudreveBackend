@@ -604,6 +604,8 @@ var DefaultSettings = map[string]string{
 	"phone_required":                             "false",
 	"phone_enabled":                              "false",
 	"show_app_promotion":                         "1",
+	"app_feedback":                               "",
+	"app_forum":                                  "",
 	"public_resource_maxage":                     "86400",
 	"viewer_session_timeout":                     "36000",
 	"hash_id_salt":                               util.RandStringRunesCrypto(64),

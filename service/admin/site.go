@@ -321,6 +321,16 @@ func (s *SetSettingService) SetSetting(c *gin.Context) (map[string]string, error
 		}
 	}
 
+	for _, key := range []string{"app_feedback", "app_forum"} {
+		if value, ok := s.Settings[key]; ok {
+			normalized, err := setting.NormalizeAppLink(value)
+			if err != nil {
+				return nil, serializer.NewError(serializer.CodeParamErr, "Invalid app link setting", err)
+			}
+			s.Settings[key] = normalized
+		}
+	}
+
 	// site_announcement_revision is server-managed; ignore caller-supplied values.
 	delete(s.Settings, "site_announcement_revision")
 

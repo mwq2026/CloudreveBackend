@@ -196,6 +196,8 @@ const (
 type AppSetting struct {
 	Promotion        bool
 	DesktopPromotion bool
+	FeedbackLink     string
+	ForumLink        string
 }
 
 type EmailTemplate struct {
