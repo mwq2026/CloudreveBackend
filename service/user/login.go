@@ -167,8 +167,10 @@ func IssueToken(c *gin.Context) (*BuiltinLoginResponse, error) {
 		return nil, serializer.NewError(serializer.CodeEncryptError, "Failed to issue token pair", err)
 	}
 
+	userRes := BuildUser(u, dep.HashIDEncoder())
+	AttachGroupPinned(c, dep.ShareClient(), dep.HashIDEncoder(), u, &userRes)
 	return &BuiltinLoginResponse{
-		User:  BuildUser(u, dep.HashIDEncoder()),
+		User:  userRes,
 		Token: *token,
 	}, nil
 }

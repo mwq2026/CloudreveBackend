@@ -6,6 +6,7 @@ import (
 	"github.com/cloudreve/Cloudreve/v4/inventory/types"
 	"github.com/cloudreve/Cloudreve/v4/pkg/filemanager/fs"
 	"github.com/cloudreve/Cloudreve/v4/pkg/serializer"
+	"github.com/cloudreve/Cloudreve/v4/service/user"
 	"github.com/gin-gonic/gin"
 	"github.com/samber/lo"
 )
@@ -54,7 +55,7 @@ func (service *PinFileService) PinFile(c *gin.Context) error {
 // UnpinFile removes uri from sidebar
 func (service *PinFileService) UnpinFile(c *gin.Context) error {
 	dep := dependency.FromContext(c)
-	user := inventory.UserFromContext(c)
+	u := inventory.UserFromContext(c)
 	userClient := dep.UserClient()
 
 	uri, err := fs.NewUriFromString(service.Uri)
@@ -63,11 +64,17 @@ func (service *PinFileService) UnpinFile(c *gin.Context) error {
 	}
 
 	uriStr := uri.String()
-	user.Settings.Pined = lo.Filter(user.Settings.Pined, func(pin types.PinedFile, index int) bool {
+	for _, gp := range user.ResolveGroupPinned(c, dep.ShareClient(), dep.HashIDEncoder(), u.Edges.Group) {
+		if gp.Uri == uriStr {
+			return serializer.NewError(serializer.CodeNoPermissionErr, "Cannot unpin group default pinned share", nil)
+		}
+	}
+
+	u.Settings.Pined = lo.Filter(u.Settings.Pined, func(pin types.PinedFile, index int) bool {
 		return pin.Uri != uriStr
 	})
 
-	if err := userClient.SaveSettings(c, user); err != nil {
+	if err := userClient.SaveSettings(c, u); err != nil {
 		return serializer.NewError(serializer.CodeDBError, "failed to save settings", err)
 	}
 

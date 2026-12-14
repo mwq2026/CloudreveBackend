@@ -152,6 +152,30 @@ type (
 	UpsertGroupParamCtx struct{}
 )
 
+func sanitizeGroupDefaultPinned(g *ent.Group) error {
+	if g == nil || g.Settings == nil || len(g.Settings.DefaultPinned) == 0 {
+		return nil
+	}
+	if g.ID == inventory.AnonymousGroupID {
+		g.Settings.DefaultPinned = nil
+		return nil
+	}
+	deduped := make([]int, 0, len(g.Settings.DefaultPinned))
+	seen := make(map[int]struct{}, len(g.Settings.DefaultPinned))
+	for _, id := range g.Settings.DefaultPinned {
+		if id <= 0 {
+			return serializer.NewError(serializer.CodeParamErr, "Invalid default pinned share ID", nil)
+		}
+		if _, ok := seen[id]; ok {
+			continue
+		}
+		seen[id] = struct{}{}
+		deduped = append(deduped, id)
+	}
+	g.Settings.DefaultPinned = deduped
+	return nil
+}
+
 func (s *UpsertGroupService) Update(c *gin.Context) (*GetGroupResponse, error) {
 	dep := dependency.FromContext(c)
 	groupClient := dep.GroupClient()
@@ -163,6 +187,10 @@ func (s *UpsertGroupService) Update(c *gin.Context) (*GetGroupResponse, error) {
 	// Initial admin group have to be admin
 	if s.Group.ID == 1 && !s.Group.Permissions.Enabled(int(types.GroupPermissionIsAdmin)) {
 		return nil, serializer.NewError(serializer.CodeParamErr, "Initial admin group have to be admin", nil)
+	}
+
+	if err := sanitizeGroupDefaultPinned(s.Group); err != nil {
+		return nil, err
 	}
 
 	group, err := groupClient.Upsert(c, s.Group)
@@ -180,6 +208,10 @@ func (s *UpsertGroupService) Create(c *gin.Context) (*GetGroupResponse, error) {
 
 	if s.Group.ID > 0 {
 		return nil, serializer.NewError(serializer.CodeParamErr, "ID must be 0", nil)
+	}
+
+	if err := sanitizeGroupDefaultPinned(s.Group); err != nil {
+		return nil, err
 	}
 
 	group, err := groupClient.Upsert(c, s.Group)

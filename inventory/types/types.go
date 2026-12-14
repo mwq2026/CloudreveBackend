@@ -23,8 +23,9 @@ type (
 	ShareLinksInProfileLevel string
 
 	PinedFile struct {
-		Uri  string `json:"uri"`
-		Name string `json:"name,omitempty"`
+		Uri      string `json:"uri"`
+		Name     string `json:"name,omitempty"`
+		ReadOnly bool   `json:"read_only,omitempty"`
 	}
 
 	// GroupSetting 用户组其他配置
@@ -37,6 +38,7 @@ type (
 		MaxWalkedFiles        int                    `json:"max_walked_files,omitempty"`
 		TrashRetention        int                    `json:"trash_retention,omitempty"`
 		RedirectedSource      bool                   `json:"redirected_source,omitempty"`
+		DefaultPinned         []int                  `json:"default_pinned,omitempty"`
 	}
 
 	// PolicySetting 非公有的存储策略属性

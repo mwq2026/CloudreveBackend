@@ -200,6 +200,7 @@ func (s *GetSettingService) GetSiteConfig(c *gin.Context) (*SiteConfig, error) {
 	siteBasic := settings.SiteBasic(c)
 	themes := settings.Theme(c)
 	userRes := user.BuildUser(u, dep.HashIDEncoder())
+	user.AttachGroupPinned(c, dep.ShareClient(), dep.HashIDEncoder(), u, &userRes)
 	logo := settings.Logo(c)
 	reCaptcha := settings.ReCaptcha(c)
 	capCaptcha := settings.CapCaptcha(c)
