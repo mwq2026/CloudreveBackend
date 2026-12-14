@@ -510,6 +510,8 @@ var DefaultSettings = map[string]string{
 	"pwa_display":                                "standalone",
 	"pwa_theme_color":                            "#000000",
 	"pwa_background_color":                       "#ffffff",
+	"email_domain_filter_mode":                   `0`,
+	"email_domain_filter_rules":                  ``,
 	"disable_sub_address_email":                  `0`,
 	"register_enabled":                           `1`,
 	"default_group":                              `2`,

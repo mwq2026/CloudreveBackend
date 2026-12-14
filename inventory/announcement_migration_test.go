@@ -30,6 +30,11 @@ func TestInitializeAnnouncementSettingsOnExistingDatabase(t *testing.T) {
 	value, err = settings.Get(ctx, "disable_sub_address_email")
 	require.NoError(t, err)
 	require.Equal(t, "0", value)
+	for key, expected := range map[string]string{"email_domain_filter_mode": "0", "email_domain_filter_rules": ""} {
+		value, err = settings.Get(ctx, key)
+		require.NoError(t, err)
+		require.Equal(t, expected, value)
+	}
 	require.NoError(t, settings.Set(ctx, map[string]string{"disable_sub_address_email": "1"}))
 	_, err = InitializeDBClient(logger, client, nil, "4.0.0")
 	require.NoError(t, err)

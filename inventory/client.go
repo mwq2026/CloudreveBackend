@@ -43,7 +43,7 @@ func InitializeDBClient(l logging.Logger,
 
 	// Existing installations may already have the current schema version.
 	// Ensure the new settings exist without overwriting administrator values.
-	for _, key := range []string{"site_announcement", "site_announcement_revision", "disable_sub_address_email"} {
+	for _, key := range []string{"site_announcement", "site_announcement_revision", "disable_sub_address_email", "email_domain_filter_mode", "email_domain_filter_rules"} {
 		if err := client.Setting.Create().SetName(key).SetValue(DefaultSettings[key]).
 			OnConflictColumns(entsetting.FieldName).Ignore().Exec(ctx); err != nil {
 			return nil, fmt.Errorf("failed to initialize setting %s: %w", key, err)

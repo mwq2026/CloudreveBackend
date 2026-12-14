@@ -24,6 +24,8 @@ type (
 		PWA(ctx context.Context) *PWASetting
 		// RegisterEnabled returns true if public sign-up is enabled.
 		RegisterEnabled(ctx context.Context) bool
+		// EmailDomainFilter controls domains used for normal registration.
+		EmailDomainFilter(ctx context.Context) EmailDomainFilter
 		// DisableSubAddressEmail prevents sign-up with plus-addressed email.
 		DisableSubAddressEmail(ctx context.Context) bool
 		// AuthnEnabled returns true if Webauthn is enabled.
@@ -863,6 +865,13 @@ func (s *settingProvider) AuthnEnabled(ctx context.Context) bool {
 
 func (s *settingProvider) RegisterEnabled(ctx context.Context) bool {
 	return s.getBoolean(ctx, "register_enabled", false)
+}
+
+func (s *settingProvider) EmailDomainFilter(ctx context.Context) EmailDomainFilter {
+	return EmailDomainFilter{
+		Mode:  s.getString(ctx, "email_domain_filter_mode", EmailDomainFilterDisabled),
+		Rules: s.getString(ctx, "email_domain_filter_rules", ""),
+	}
 }
 
 func (s *settingProvider) DisableSubAddressEmail(ctx context.Context) bool {

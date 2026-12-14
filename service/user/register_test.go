@@ -31,12 +31,16 @@ type registrationTestSettings struct {
 	setting.Provider
 	activation        bool
 	disableSubAddress bool
+	emailDomainFilter setting.EmailDomainFilter
 	groupID           int
 }
 
 func (s *registrationTestSettings) EmailActivationEnabled(context.Context) bool { return s.activation }
 func (s *registrationTestSettings) DisableSubAddressEmail(context.Context) bool {
 	return s.disableSubAddress
+}
+func (s *registrationTestSettings) EmailDomainFilter(context.Context) setting.EmailDomainFilter {
+	return s.emailDomainFilter
 }
 func (s *registrationTestSettings) DefaultGroup(context.Context) int { return s.groupID }
 func (*registrationTestSettings) SiteURL(context.Context) *url.URL {
@@ -103,7 +107,7 @@ func newRegistrationFixture(t *testing.T) *registrationFixture {
 	require.NoError(t, err)
 	users := inventory.NewUserClient(client)
 	signer := auth.HMACAuth{SecretKey: []byte("registration-test-secret")}
-	settings := &registrationTestSettings{activation: true, groupID: group.ID}
+	settings := &registrationTestSettings{activation: true, groupID: group.ID, emailDomainFilter: setting.EmailDomainFilter{Mode: setting.EmailDomainFilterDisabled}}
 	mailer := &registrationTestEmail{users: users, auth: signer}
 	dep := dependency.NewDependency(
 		dependency.WithUserClient(users),
@@ -331,6 +335,38 @@ func TestRegisterSubAddressPolicy(t *testing.T) {
 			} else {
 				require.Zero(t, res.Code)
 			}
+		})
+	}
+}
+
+func TestRegisterEmailDomainPolicy(t *testing.T) {
+	tests := []struct {
+		mode, rules, address string
+		allowed              bool
+	}{
+		{"0", "example.com", "u@other.org", true},
+		{"1", "example.com", "u@EXAMPLE.com", true},
+		{"1", "example.com", "u@sub.example.com", false},
+		{"1", "", "u@other.org", false},
+		{"2", "example.com", "u@example.com", false},
+		{"2", "example.com", "u@other.org", true},
+	}
+	for _, tt := range tests {
+		t.Run(fmt.Sprintf("mode=%s/address=%s", tt.mode, tt.address), func(t *testing.T) {
+			f := newRegistrationFixture(t)
+			f.settings.activation = false
+			f.settings.emailDomainFilter = setting.EmailDomainFilter{Mode: tt.mode, Rules: tt.rules}
+			res := f.register(tt.address, "Password123")
+			if tt.allowed {
+				require.Zero(t, res.Code)
+				_, err := f.users.GetByEmail(context.Background(), tt.address)
+				require.NoError(t, err)
+			} else {
+				require.Equal(t, serializer.CodeEmailProviderBaned, res.Code)
+				_, err := f.users.GetByEmail(context.Background(), tt.address)
+				require.True(t, ent.IsNotFound(err))
+			}
+			require.Empty(t, f.mail.links)
 		})
 	}
 }

@@ -306,6 +306,16 @@ func (s *SetSettingService) SetSetting(c *gin.Context) (map[string]string, error
 		}
 	}
 
+	// Validate these independently of unrelated preprocessors and before saving.
+	if mode, ok := s.Settings["email_domain_filter_mode"]; ok && !setting.ValidEmailDomainFilterMode(mode) {
+		return nil, serializer.NewError(serializer.CodeParamErr, "Invalid email domain filter mode", nil)
+	}
+	if rules, ok := s.Settings["email_domain_filter_rules"]; ok {
+		if _, err := setting.ParseEmailDomainRules(rules); err != nil {
+			return nil, serializer.NewError(serializer.CodeParamErr, "Invalid email domain filter rules", err)
+		}
+	}
+
 	// Assign a fresh revision whenever the announcement changes. Both values
 	// are stored in the same transaction, so dismissals remain per revision.
 	if value, ok := s.Settings["site_announcement"]; ok {

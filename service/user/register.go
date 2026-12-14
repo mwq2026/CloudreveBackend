@@ -38,6 +38,10 @@ func (service *UserRegisterService) Register(c *gin.Context) serializer.Response
 		return serializer.ErrWithDetails(c, serializer.CodeParamErr, "Sub-address email cannot be used for registration", nil)
 	}
 
+	if !settings.EmailDomainFilter(c).Allows(service.UserName) {
+		return serializer.ErrWithDetails(c, serializer.CodeEmailProviderBaned, "Email domain is not allowed for registration", nil)
+	}
+
 	isEmailRequired := settings.EmailActivationEnabled(c)
 	args := &inventory.NewUserArgs{
 		Email:         strings.ToLower(service.UserName),
