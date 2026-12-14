@@ -11,6 +11,7 @@ import (
 
 	"github.com/cloudreve/Cloudreve/v4/application/constants"
 	"github.com/cloudreve/Cloudreve/v4/application/dependency"
+	"github.com/cloudreve/Cloudreve/v4/inventory"
 	"github.com/cloudreve/Cloudreve/v4/inventory/types"
 	"github.com/cloudreve/Cloudreve/v4/pkg/filemanager/fs"
 	"github.com/cloudreve/Cloudreve/v4/pkg/filemanager/fs/dbfs"
@@ -258,6 +259,9 @@ var (
 							}
 
 							return nil
+
+						case types.CustomPropsTypeUser:
+							return inventory.ValidateUserReference(ctx, m.hasher, m.dep.UserClient(), patch.Value)
 
 						case types.CustomPropsTypeLink:
 							if patch.Value == "" {

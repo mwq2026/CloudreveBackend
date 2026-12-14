@@ -13,6 +13,7 @@ import (
 	"github.com/cloudreve/Cloudreve/v4/application/constants"
 	"github.com/cloudreve/Cloudreve/v4/application/dependency"
 	"github.com/cloudreve/Cloudreve/v4/inventory"
+	"github.com/cloudreve/Cloudreve/v4/inventory/types"
 	"github.com/cloudreve/Cloudreve/v4/pkg/filemanager/manager"
 	"github.com/cloudreve/Cloudreve/v4/pkg/serializer"
 	"github.com/cloudreve/Cloudreve/v4/pkg/setting"
@@ -318,6 +319,20 @@ func (s *SetSettingService) SetSetting(c *gin.Context) (map[string]string, error
 	if raw, ok := s.Settings["default_symbolics"]; ok {
 		if _, err := setting.ParseDefaultSymbolics(raw); err != nil {
 			return nil, serializer.NewError(serializer.CodeParamErr, "Invalid default symbolics setting", err)
+		}
+	}
+
+	if raw, ok := s.Settings["custom_props"]; ok {
+		var props []types.CustomProps
+		if err := json.Unmarshal([]byte(raw), &props); err != nil {
+			return nil, serializer.NewError(serializer.CodeParamErr, "Invalid custom properties", err)
+		}
+		for _, prop := range props {
+			if prop.Type == types.CustomPropsTypeUser && prop.Default != "" {
+				if err := inventory.ValidateUserReference(c, dep.HashIDEncoder(), dep.UserClient(), prop.Default); err != nil {
+					return nil, serializer.NewError(serializer.CodeParamErr, "Invalid custom property user default", err)
+				}
+			}
 		}
 	}
 
