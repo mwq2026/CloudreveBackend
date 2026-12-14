@@ -176,6 +176,27 @@ func sanitizeGroupDefaultPinned(g *ent.Group) error {
 	return nil
 }
 
+// A nonempty list is a strict allowlist; never drop invalid IDs silently,
+// since turning an invalid list into an empty list would allow every node.
+func sanitizeGroupAllowedNodes(g *ent.Group) error {
+	if g == nil || g.Settings == nil {
+		return nil
+	}
+	seen := make(map[int]struct{}, len(g.Settings.AllowedNodes))
+	ids := make([]int, 0, len(g.Settings.AllowedNodes))
+	for _, id := range g.Settings.AllowedNodes {
+		if id <= 0 {
+			return serializer.NewError(serializer.CodeParamErr, "Invalid allowed node ID", nil)
+		}
+		if _, ok := seen[id]; !ok {
+			seen[id] = struct{}{}
+			ids = append(ids, id)
+		}
+	}
+	g.Settings.AllowedNodes = ids
+	return nil
+}
+
 func (s *UpsertGroupService) Update(c *gin.Context) (*GetGroupResponse, error) {
 	dep := dependency.FromContext(c)
 	groupClient := dep.GroupClient()
@@ -190,6 +211,9 @@ func (s *UpsertGroupService) Update(c *gin.Context) (*GetGroupResponse, error) {
 	}
 
 	if err := sanitizeGroupDefaultPinned(s.Group); err != nil {
+		return nil, err
+	}
+	if err := sanitizeGroupAllowedNodes(s.Group); err != nil {
 		return nil, err
 	}
 
@@ -211,6 +235,9 @@ func (s *UpsertGroupService) Create(c *gin.Context) (*GetGroupResponse, error) {
 	}
 
 	if err := sanitizeGroupDefaultPinned(s.Group); err != nil {
+		return nil, err
+	}
+	if err := sanitizeGroupAllowedNodes(s.Group); err != nil {
 		return nil, err
 	}
 

@@ -3,6 +3,7 @@ package cluster
 import (
 	"context"
 	"fmt"
+	"slices"
 	"sync"
 
 	"github.com/cloudreve/Cloudreve/v4/ent"
@@ -20,7 +21,7 @@ type NodePool interface {
 	Upsert(ctx context.Context, node *ent.Node)
 	// Get returns a node with the given capability and preferred node id. `allowed` is a list of allowed node ids.
 	// If `allowed` is empty, all nodes with the capability are considered.
-	Get(ctx context.Context, capability types.NodeCapability, preferred int) (Node, error)
+	Get(ctx context.Context, capability types.NodeCapability, preferred int, allowed ...int) (Node, error)
 }
 
 type (
@@ -85,7 +86,7 @@ func NewNodePool(ctx context.Context, l logging.Logger, config conf.ConfigProvid
 	return pool, nil
 }
 
-func (p *weightedNodePool) Get(ctx context.Context, capability types.NodeCapability, preferred int) (Node, error) {
+func (p *weightedNodePool) Get(ctx context.Context, capability types.NodeCapability, preferred int, allowed ...int) (Node, error) {
 	l := logging.FromContext(ctx)
 	p.lock.Lock()
 	defer p.lock.Unlock()
@@ -93,6 +94,19 @@ func (p *weightedNodePool) Get(ctx context.Context, capability types.NodeCapabil
 	nodes, ok := p.nodes[capability]
 	if !ok || len(nodes) == 0 {
 		return nil, fmt.Errorf("no node found with capability %d: %w", capability, ErrNoAvailableNode)
+	}
+
+	if len(allowed) > 0 {
+		filtered := make([]*nodeItem, 0, len(nodes))
+		for _, item := range nodes {
+			if slices.Contains(allowed, item.node.ID()) {
+				filtered = append(filtered, item)
+			}
+		}
+		nodes = filtered
+		if len(nodes) == 0 {
+			return nil, fmt.Errorf("no permitted node with capability %d: %w", capability, ErrNoAvailableNode)
+		}
 	}
 
 	var selected *nodeItem
@@ -107,6 +121,11 @@ func (p *weightedNodePool) Get(ctx context.Context, capability types.NodeCapabil
 		}
 
 		if selected == nil {
+			// A resumed task must not be redirected outside its group or moved to a
+			// different node while its remote state still belongs to the old node.
+			if len(allowed) > 0 {
+				return nil, fmt.Errorf("preferred node %d unavailable or not permitted: %w", preferred, ErrNoAvailableNode)
+			}
 			l.Debug("Preferred node %d not found, fallback to select a node with the least current weight", preferred)
 		}
 	}
@@ -153,16 +172,17 @@ func (p *weightedNodePool) Upsert(ctx context.Context, n *ent.Node) {
 		_, index, found := lo.FindIndexOf(p.nodes[capability], func(i *nodeItem) bool {
 			return i.node.ID() == n.ID
 		})
+		if n.Status != node.StatusActive {
+			if found {
+				p.nodes[capability] = append(p.nodes[capability][:index], p.nodes[capability][index+1:]...)
+			}
+			continue
+		}
 		if capability == types.NodeCapabilityNone ||
 			(n.Capabilities != nil && n.Capabilities.Enabled(int(capability))) {
-			if n.Status != node.StatusActive && found {
-				// Remove inactive node
-				p.nodes[capability] = append(p.nodes[capability][:index], p.nodes[capability][index+1:]...)
-				continue
-			}
-
 			if found {
 				p.nodes[capability][index].node = newNode(ctx, n, p.conf, p.settings)
+				p.nodes[capability][index].weight = n.Weight
 			} else {
 				p.nodes[capability] = append(p.nodes[capability], &nodeItem{
 					node:    newNode(ctx, n, p.conf, p.settings),
@@ -198,6 +218,9 @@ func NewSlaveDummyNodePool(ctx context.Context, config conf.ConfigProvider, sett
 func (s *slaveDummyNodePool) Upsert(ctx context.Context, node *ent.Node) {
 }
 
-func (s *slaveDummyNodePool) Get(ctx context.Context, capability types.NodeCapability, preferred int) (Node, error) {
+func (s *slaveDummyNodePool) Get(ctx context.Context, capability types.NodeCapability, preferred int, allowed ...int) (Node, error) {
+	if len(allowed) > 0 && !slices.Contains(allowed, s.masterNode.ID()) {
+		return nil, ErrNoAvailableNode
+	}
 	return s.masterNode, nil
 }

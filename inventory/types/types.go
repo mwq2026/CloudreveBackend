@@ -39,6 +39,7 @@ type (
 		TrashRetention        int                    `json:"trash_retention,omitempty"`
 		RedirectedSource      bool                   `json:"redirected_source,omitempty"`
 		DefaultPinned         []int                  `json:"default_pinned,omitempty"`
+		AllowedNodes          []int                  `json:"allowed_nodes,omitempty"`
 	}
 
 	// PolicySetting 非公有的存储策略属性
