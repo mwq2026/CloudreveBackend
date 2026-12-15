@@ -119,6 +119,27 @@ func (su *ShareUpdate) AddDownloads(i int) *ShareUpdate {
 	return su
 }
 
+// SetPrice sets the "price" field.
+func (su *ShareUpdate) SetPrice(i int) *ShareUpdate {
+	su.mutation.ResetPrice()
+	su.mutation.SetPrice(i)
+	return su
+}
+
+// SetNillablePrice sets the "price" field if the given value is not nil.
+func (su *ShareUpdate) SetNillablePrice(i *int) *ShareUpdate {
+	if i != nil {
+		su.SetPrice(*i)
+	}
+	return su
+}
+
+// AddPrice adds i to the "price" field.
+func (su *ShareUpdate) AddPrice(i int) *ShareUpdate {
+	su.mutation.AddPrice(i)
+	return su
+}
+
 // SetExpires sets the "expires" field.
 func (su *ShareUpdate) SetExpires(t time.Time) *ShareUpdate {
 	su.mutation.SetExpires(t)
@@ -311,6 +332,12 @@ func (su *ShareUpdate) sqlSave(ctx context.Context) (n int, err error) {
 	if value, ok := su.mutation.AddedDownloads(); ok {
 		_spec.AddField(share.FieldDownloads, field.TypeInt, value)
 	}
+	if value, ok := su.mutation.Price(); ok {
+		_spec.SetField(share.FieldPrice, field.TypeInt, value)
+	}
+	if value, ok := su.mutation.AddedPrice(); ok {
+		_spec.AddField(share.FieldPrice, field.TypeInt, value)
+	}
 	if value, ok := su.mutation.Expires(); ok {
 		_spec.SetField(share.FieldExpires, field.TypeTime, value)
 	}
@@ -495,6 +522,27 @@ func (suo *ShareUpdateOne) SetNillableDownloads(i *int) *ShareUpdateOne {
 // AddDownloads adds i to the "downloads" field.
 func (suo *ShareUpdateOne) AddDownloads(i int) *ShareUpdateOne {
 	suo.mutation.AddDownloads(i)
+	return suo
+}
+
+// SetPrice sets the "price" field.
+func (suo *ShareUpdateOne) SetPrice(i int) *ShareUpdateOne {
+	suo.mutation.ResetPrice()
+	suo.mutation.SetPrice(i)
+	return suo
+}
+
+// SetNillablePrice sets the "price" field if the given value is not nil.
+func (suo *ShareUpdateOne) SetNillablePrice(i *int) *ShareUpdateOne {
+	if i != nil {
+		suo.SetPrice(*i)
+	}
+	return suo
+}
+
+// AddPrice adds i to the "price" field.
+func (suo *ShareUpdateOne) AddPrice(i int) *ShareUpdateOne {
+	suo.mutation.AddPrice(i)
 	return suo
 }
 
@@ -719,6 +767,12 @@ func (suo *ShareUpdateOne) sqlSave(ctx context.Context) (_node *Share, err error
 	}
 	if value, ok := suo.mutation.AddedDownloads(); ok {
 		_spec.AddField(share.FieldDownloads, field.TypeInt, value)
+	}
+	if value, ok := suo.mutation.Price(); ok {
+		_spec.SetField(share.FieldPrice, field.TypeInt, value)
+	}
+	if value, ok := suo.mutation.AddedPrice(); ok {
+		_spec.AddField(share.FieldPrice, field.TypeInt, value)
 	}
 	if value, ok := suo.mutation.Expires(); ok {
 		_spec.SetField(share.FieldExpires, field.TypeTime, value)

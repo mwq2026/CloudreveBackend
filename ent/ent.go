@@ -12,21 +12,29 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"github.com/cloudreve/Cloudreve/v4/ent/abusereport"
+	"github.com/cloudreve/Cloudreve/v4/ent/auditevent"
 	"github.com/cloudreve/Cloudreve/v4/ent/davaccount"
 	"github.com/cloudreve/Cloudreve/v4/ent/directlink"
 	"github.com/cloudreve/Cloudreve/v4/ent/entity"
 	"github.com/cloudreve/Cloudreve/v4/ent/file"
 	"github.com/cloudreve/Cloudreve/v4/ent/fsevent"
+	"github.com/cloudreve/Cloudreve/v4/ent/giftcode"
 	"github.com/cloudreve/Cloudreve/v4/ent/group"
 	"github.com/cloudreve/Cloudreve/v4/ent/metadata"
 	"github.com/cloudreve/Cloudreve/v4/ent/node"
 	"github.com/cloudreve/Cloudreve/v4/ent/oauthclient"
 	"github.com/cloudreve/Cloudreve/v4/ent/oauthgrant"
+	"github.com/cloudreve/Cloudreve/v4/ent/order"
 	"github.com/cloudreve/Cloudreve/v4/ent/passkey"
+	"github.com/cloudreve/Cloudreve/v4/ent/portalgroup"
+	"github.com/cloudreve/Cloudreve/v4/ent/portalitem"
 	"github.com/cloudreve/Cloudreve/v4/ent/setting"
 	"github.com/cloudreve/Cloudreve/v4/ent/share"
+	"github.com/cloudreve/Cloudreve/v4/ent/storagepack"
 	"github.com/cloudreve/Cloudreve/v4/ent/storagepolicy"
 	"github.com/cloudreve/Cloudreve/v4/ent/task"
+	"github.com/cloudreve/Cloudreve/v4/ent/thirdpartyauth"
 	"github.com/cloudreve/Cloudreve/v4/ent/user"
 )
 
@@ -88,22 +96,30 @@ var (
 func checkColumn(table, column string) error {
 	initCheck.Do(func() {
 		columnCheck = sql.NewColumnCheck(map[string]func(string) bool{
-			davaccount.Table:    davaccount.ValidColumn,
-			directlink.Table:    directlink.ValidColumn,
-			entity.Table:        entity.ValidColumn,
-			file.Table:          file.ValidColumn,
-			fsevent.Table:       fsevent.ValidColumn,
-			group.Table:         group.ValidColumn,
-			metadata.Table:      metadata.ValidColumn,
-			node.Table:          node.ValidColumn,
-			oauthclient.Table:   oauthclient.ValidColumn,
-			oauthgrant.Table:    oauthgrant.ValidColumn,
-			passkey.Table:       passkey.ValidColumn,
-			setting.Table:       setting.ValidColumn,
-			share.Table:         share.ValidColumn,
-			storagepolicy.Table: storagepolicy.ValidColumn,
-			task.Table:          task.ValidColumn,
-			user.Table:          user.ValidColumn,
+			abusereport.Table:    abusereport.ValidColumn,
+			auditevent.Table:     auditevent.ValidColumn,
+			davaccount.Table:     davaccount.ValidColumn,
+			directlink.Table:     directlink.ValidColumn,
+			entity.Table:         entity.ValidColumn,
+			file.Table:           file.ValidColumn,
+			fsevent.Table:        fsevent.ValidColumn,
+			giftcode.Table:       giftcode.ValidColumn,
+			group.Table:          group.ValidColumn,
+			metadata.Table:       metadata.ValidColumn,
+			node.Table:           node.ValidColumn,
+			oauthclient.Table:    oauthclient.ValidColumn,
+			oauthgrant.Table:     oauthgrant.ValidColumn,
+			order.Table:          order.ValidColumn,
+			passkey.Table:        passkey.ValidColumn,
+			portalgroup.Table:    portalgroup.ValidColumn,
+			portalitem.Table:     portalitem.ValidColumn,
+			setting.Table:        setting.ValidColumn,
+			share.Table:          share.ValidColumn,
+			storagepack.Table:    storagepack.ValidColumn,
+			storagepolicy.Table:  storagepolicy.ValidColumn,
+			task.Table:           task.ValidColumn,
+			thirdpartyauth.Table: thirdpartyauth.ValidColumn,
+			user.Table:           user.ValidColumn,
 		})
 	})
 	return columnCheck(table, column)

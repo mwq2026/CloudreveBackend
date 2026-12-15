@@ -245,6 +245,25 @@ type (
 		// ExposeUserEmail returns true if user email should be exposed to other
 		// signed-in users in redacted responses.
 		ExposeUserEmail(ctx context.Context) bool
+		// Pro VAS, Audit, SSO & Email settings
+		IsProVASEnabled(ctx context.Context) bool
+		ProCreditPrice(ctx context.Context) int64
+		ProShareScoreRate(ctx context.Context) int
+		ProBanBufferPeriod(ctx context.Context) int64
+		ProCronNotifyUser(ctx context.Context) string
+		ProPaymentRaw(ctx context.Context) string
+		ProStorageProductsRaw(ctx context.Context) string
+		ProGroupProductsRaw(ctx context.Context) string
+		ProAuditLogEventsRaw(ctx context.Context) string
+		ProAuditLogRetentionDays(ctx context.Context) int
+		ProLogtoEnabled(ctx context.Context) bool
+		ProLogtoConfigRaw(ctx context.Context) string
+		ProQQLoginEnabled(ctx context.Context) bool
+		ProQQLoginConfigRaw(ctx context.Context) string
+		ProOIDCEnabled(ctx context.Context) bool
+		ProOIDCConfigRaw(ctx context.Context) string
+		ProMailReceiptTemplate(ctx context.Context) string
+		ProMailExceedQuotaTemplate(ctx context.Context) string
 	}
 	UseFirstSiteUrlCtxKey = struct{}
 )
@@ -1010,4 +1029,76 @@ func (s *settingProvider) getBoolSet(ctx context.Context, name string) *boolset.
 
 func UseFirstSiteUrl(ctx context.Context) context.Context {
 	return context.WithValue(ctx, UseFirstSiteUrlCtxKey{}, true)
+}
+
+func (s *settingProvider) IsProVASEnabled(ctx context.Context) bool {
+	return s.getBoolean(ctx, "vas_enabled", false)
+}
+
+func (s *settingProvider) ProCreditPrice(ctx context.Context) int64 {
+	return int64(s.getInt(ctx, "score_price", 1))
+}
+
+func (s *settingProvider) ProShareScoreRate(ctx context.Context) int {
+	return s.getInt(ctx, "share_score_rate", 80)
+}
+
+func (s *settingProvider) ProBanBufferPeriod(ctx context.Context) int64 {
+	return int64(s.getInt(ctx, "ban_buffer_period", 864000))
+}
+
+func (s *settingProvider) ProCronNotifyUser(ctx context.Context) string {
+	return s.getString(ctx, "cron_notify_user", "@every 1h")
+}
+
+func (s *settingProvider) ProPaymentRaw(ctx context.Context) string {
+	return s.getString(ctx, "payment", `{"currency":"CNY","currency_symbol":"¥","currency_unit":100,"providers":[]}`)
+}
+
+func (s *settingProvider) ProStorageProductsRaw(ctx context.Context) string {
+	return s.getString(ctx, "storage_products", "[]")
+}
+
+func (s *settingProvider) ProGroupProductsRaw(ctx context.Context) string {
+	return s.getString(ctx, "group_sell_data", "[]")
+}
+
+func (s *settingProvider) ProAuditLogEventsRaw(ctx context.Context) string {
+	return s.getString(ctx, "audit_log_events", "[]")
+}
+
+func (s *settingProvider) ProAuditLogRetentionDays(ctx context.Context) int {
+	return s.getInt(ctx, "audit_log_retention_days", 90)
+}
+
+func (s *settingProvider) ProLogtoEnabled(ctx context.Context) bool {
+	return s.getBoolean(ctx, "logto_enabled", false)
+}
+
+func (s *settingProvider) ProLogtoConfigRaw(ctx context.Context) string {
+	return s.getString(ctx, "logto_config", "{}")
+}
+
+func (s *settingProvider) ProQQLoginEnabled(ctx context.Context) bool {
+	return s.getBoolean(ctx, "qq_login", false)
+}
+
+func (s *settingProvider) ProQQLoginConfigRaw(ctx context.Context) string {
+	return s.getString(ctx, "qq_login_config", "{}")
+}
+
+func (s *settingProvider) ProOIDCEnabled(ctx context.Context) bool {
+	return s.getBoolean(ctx, "oidc_enabled", false)
+}
+
+func (s *settingProvider) ProOIDCConfigRaw(ctx context.Context) string {
+	return s.getString(ctx, "oidc_config", "{}")
+}
+
+func (s *settingProvider) ProMailReceiptTemplate(ctx context.Context) string {
+	return s.getString(ctx, "mail_receipt_template", "[]")
+}
+
+func (s *settingProvider) ProMailExceedQuotaTemplate(ctx context.Context) string {
+	return s.getString(ctx, "mail_exceed_quota_template", "[]")
 }

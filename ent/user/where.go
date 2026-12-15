@@ -90,6 +90,21 @@ func Storage(v int64) predicate.User {
 	return predicate.User(sql.FieldEQ(FieldStorage, v))
 }
 
+// Score applies equality check predicate on the "score" field. It's identical to ScoreEQ.
+func Score(v int) predicate.User {
+	return predicate.User(sql.FieldEQ(FieldScore, v))
+}
+
+// GroupExpires applies equality check predicate on the "group_expires" field. It's identical to GroupExpiresEQ.
+func GroupExpires(v time.Time) predicate.User {
+	return predicate.User(sql.FieldEQ(FieldGroupExpires, v))
+}
+
+// PreviousGroupID applies equality check predicate on the "previous_group_id" field. It's identical to PreviousGroupIDEQ.
+func PreviousGroupID(v int) predicate.User {
+	return predicate.User(sql.FieldEQ(FieldPreviousGroupID, v))
+}
+
 // TwoFactorSecret applies equality check predicate on the "two_factor_secret" field. It's identical to TwoFactorSecretEQ.
 func TwoFactorSecret(v string) predicate.User {
 	return predicate.User(sql.FieldEQ(FieldTwoFactorSecret, v))
@@ -460,6 +475,26 @@ func StatusNotIn(vs ...Status) predicate.User {
 	return predicate.User(sql.FieldNotIn(FieldStatus, vs...))
 }
 
+// RoleEQ applies the EQ predicate on the "role" field.
+func RoleEQ(v Role) predicate.User {
+	return predicate.User(sql.FieldEQ(FieldRole, v))
+}
+
+// RoleNEQ applies the NEQ predicate on the "role" field.
+func RoleNEQ(v Role) predicate.User {
+	return predicate.User(sql.FieldNEQ(FieldRole, v))
+}
+
+// RoleIn applies the In predicate on the "role" field.
+func RoleIn(vs ...Role) predicate.User {
+	return predicate.User(sql.FieldIn(FieldRole, vs...))
+}
+
+// RoleNotIn applies the NotIn predicate on the "role" field.
+func RoleNotIn(vs ...Role) predicate.User {
+	return predicate.User(sql.FieldNotIn(FieldRole, vs...))
+}
+
 // StorageEQ applies the EQ predicate on the "storage" field.
 func StorageEQ(v int64) predicate.User {
 	return predicate.User(sql.FieldEQ(FieldStorage, v))
@@ -498,6 +533,146 @@ func StorageLT(v int64) predicate.User {
 // StorageLTE applies the LTE predicate on the "storage" field.
 func StorageLTE(v int64) predicate.User {
 	return predicate.User(sql.FieldLTE(FieldStorage, v))
+}
+
+// ScoreEQ applies the EQ predicate on the "score" field.
+func ScoreEQ(v int) predicate.User {
+	return predicate.User(sql.FieldEQ(FieldScore, v))
+}
+
+// ScoreNEQ applies the NEQ predicate on the "score" field.
+func ScoreNEQ(v int) predicate.User {
+	return predicate.User(sql.FieldNEQ(FieldScore, v))
+}
+
+// ScoreIn applies the In predicate on the "score" field.
+func ScoreIn(vs ...int) predicate.User {
+	return predicate.User(sql.FieldIn(FieldScore, vs...))
+}
+
+// ScoreNotIn applies the NotIn predicate on the "score" field.
+func ScoreNotIn(vs ...int) predicate.User {
+	return predicate.User(sql.FieldNotIn(FieldScore, vs...))
+}
+
+// ScoreGT applies the GT predicate on the "score" field.
+func ScoreGT(v int) predicate.User {
+	return predicate.User(sql.FieldGT(FieldScore, v))
+}
+
+// ScoreGTE applies the GTE predicate on the "score" field.
+func ScoreGTE(v int) predicate.User {
+	return predicate.User(sql.FieldGTE(FieldScore, v))
+}
+
+// ScoreLT applies the LT predicate on the "score" field.
+func ScoreLT(v int) predicate.User {
+	return predicate.User(sql.FieldLT(FieldScore, v))
+}
+
+// ScoreLTE applies the LTE predicate on the "score" field.
+func ScoreLTE(v int) predicate.User {
+	return predicate.User(sql.FieldLTE(FieldScore, v))
+}
+
+// GroupExpiresEQ applies the EQ predicate on the "group_expires" field.
+func GroupExpiresEQ(v time.Time) predicate.User {
+	return predicate.User(sql.FieldEQ(FieldGroupExpires, v))
+}
+
+// GroupExpiresNEQ applies the NEQ predicate on the "group_expires" field.
+func GroupExpiresNEQ(v time.Time) predicate.User {
+	return predicate.User(sql.FieldNEQ(FieldGroupExpires, v))
+}
+
+// GroupExpiresIn applies the In predicate on the "group_expires" field.
+func GroupExpiresIn(vs ...time.Time) predicate.User {
+	return predicate.User(sql.FieldIn(FieldGroupExpires, vs...))
+}
+
+// GroupExpiresNotIn applies the NotIn predicate on the "group_expires" field.
+func GroupExpiresNotIn(vs ...time.Time) predicate.User {
+	return predicate.User(sql.FieldNotIn(FieldGroupExpires, vs...))
+}
+
+// GroupExpiresGT applies the GT predicate on the "group_expires" field.
+func GroupExpiresGT(v time.Time) predicate.User {
+	return predicate.User(sql.FieldGT(FieldGroupExpires, v))
+}
+
+// GroupExpiresGTE applies the GTE predicate on the "group_expires" field.
+func GroupExpiresGTE(v time.Time) predicate.User {
+	return predicate.User(sql.FieldGTE(FieldGroupExpires, v))
+}
+
+// GroupExpiresLT applies the LT predicate on the "group_expires" field.
+func GroupExpiresLT(v time.Time) predicate.User {
+	return predicate.User(sql.FieldLT(FieldGroupExpires, v))
+}
+
+// GroupExpiresLTE applies the LTE predicate on the "group_expires" field.
+func GroupExpiresLTE(v time.Time) predicate.User {
+	return predicate.User(sql.FieldLTE(FieldGroupExpires, v))
+}
+
+// GroupExpiresIsNil applies the IsNil predicate on the "group_expires" field.
+func GroupExpiresIsNil() predicate.User {
+	return predicate.User(sql.FieldIsNull(FieldGroupExpires))
+}
+
+// GroupExpiresNotNil applies the NotNil predicate on the "group_expires" field.
+func GroupExpiresNotNil() predicate.User {
+	return predicate.User(sql.FieldNotNull(FieldGroupExpires))
+}
+
+// PreviousGroupIDEQ applies the EQ predicate on the "previous_group_id" field.
+func PreviousGroupIDEQ(v int) predicate.User {
+	return predicate.User(sql.FieldEQ(FieldPreviousGroupID, v))
+}
+
+// PreviousGroupIDNEQ applies the NEQ predicate on the "previous_group_id" field.
+func PreviousGroupIDNEQ(v int) predicate.User {
+	return predicate.User(sql.FieldNEQ(FieldPreviousGroupID, v))
+}
+
+// PreviousGroupIDIn applies the In predicate on the "previous_group_id" field.
+func PreviousGroupIDIn(vs ...int) predicate.User {
+	return predicate.User(sql.FieldIn(FieldPreviousGroupID, vs...))
+}
+
+// PreviousGroupIDNotIn applies the NotIn predicate on the "previous_group_id" field.
+func PreviousGroupIDNotIn(vs ...int) predicate.User {
+	return predicate.User(sql.FieldNotIn(FieldPreviousGroupID, vs...))
+}
+
+// PreviousGroupIDGT applies the GT predicate on the "previous_group_id" field.
+func PreviousGroupIDGT(v int) predicate.User {
+	return predicate.User(sql.FieldGT(FieldPreviousGroupID, v))
+}
+
+// PreviousGroupIDGTE applies the GTE predicate on the "previous_group_id" field.
+func PreviousGroupIDGTE(v int) predicate.User {
+	return predicate.User(sql.FieldGTE(FieldPreviousGroupID, v))
+}
+
+// PreviousGroupIDLT applies the LT predicate on the "previous_group_id" field.
+func PreviousGroupIDLT(v int) predicate.User {
+	return predicate.User(sql.FieldLT(FieldPreviousGroupID, v))
+}
+
+// PreviousGroupIDLTE applies the LTE predicate on the "previous_group_id" field.
+func PreviousGroupIDLTE(v int) predicate.User {
+	return predicate.User(sql.FieldLTE(FieldPreviousGroupID, v))
+}
+
+// PreviousGroupIDIsNil applies the IsNil predicate on the "previous_group_id" field.
+func PreviousGroupIDIsNil() predicate.User {
+	return predicate.User(sql.FieldIsNull(FieldPreviousGroupID))
+}
+
+// PreviousGroupIDNotNil applies the NotNil predicate on the "previous_group_id" field.
+func PreviousGroupIDNotNil() predicate.User {
+	return predicate.User(sql.FieldNotNull(FieldPreviousGroupID))
 }
 
 // TwoFactorSecretEQ applies the EQ predicate on the "two_factor_secret" field.
@@ -879,6 +1054,98 @@ func HasOauthGrants() predicate.User {
 func HasOauthGrantsWith(preds ...predicate.OAuthGrant) predicate.User {
 	return predicate.User(func(s *sql.Selector) {
 		step := newOauthGrantsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasOrders applies the HasEdge predicate on the "orders" edge.
+func HasOrders() predicate.User {
+	return predicate.User(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, OrdersTable, OrdersColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasOrdersWith applies the HasEdge predicate on the "orders" edge with a given conditions (other predicates).
+func HasOrdersWith(preds ...predicate.Order) predicate.User {
+	return predicate.User(func(s *sql.Selector) {
+		step := newOrdersStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasStoragePacks applies the HasEdge predicate on the "storage_packs" edge.
+func HasStoragePacks() predicate.User {
+	return predicate.User(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, StoragePacksTable, StoragePacksColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasStoragePacksWith applies the HasEdge predicate on the "storage_packs" edge with a given conditions (other predicates).
+func HasStoragePacksWith(preds ...predicate.StoragePack) predicate.User {
+	return predicate.User(func(s *sql.Selector) {
+		step := newStoragePacksStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasThirdPartyAuths applies the HasEdge predicate on the "third_party_auths" edge.
+func HasThirdPartyAuths() predicate.User {
+	return predicate.User(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, ThirdPartyAuthsTable, ThirdPartyAuthsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasThirdPartyAuthsWith applies the HasEdge predicate on the "third_party_auths" edge with a given conditions (other predicates).
+func HasThirdPartyAuthsWith(preds ...predicate.ThirdPartyAuth) predicate.User {
+	return predicate.User(func(s *sql.Selector) {
+		step := newThirdPartyAuthsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasAuditEvents applies the HasEdge predicate on the "audit_events" edge.
+func HasAuditEvents() predicate.User {
+	return predicate.User(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, AuditEventsTable, AuditEventsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasAuditEventsWith applies the HasEdge predicate on the "audit_events" edge with a given conditions (other predicates).
+func HasAuditEventsWith(preds ...predicate.AuditEvent) predicate.User {
+	return predicate.User(func(s *sql.Selector) {
+		step := newAuditEventsStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

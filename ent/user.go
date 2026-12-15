@@ -34,8 +34,16 @@ type User struct {
 	Password string `json:"-"`
 	// Status holds the value of the "status" field.
 	Status user.Status `json:"status,omitempty"`
+	// Role holds the value of the "role" field.
+	Role user.Role `json:"role,omitempty"`
 	// Storage holds the value of the "storage" field.
 	Storage int64 `json:"storage,omitempty"`
+	// Score holds the value of the "score" field.
+	Score int `json:"score,omitempty"`
+	// GroupExpires holds the value of the "group_expires" field.
+	GroupExpires *time.Time `json:"group_expires,omitempty"`
+	// PreviousGroupID holds the value of the "previous_group_id" field.
+	PreviousGroupID *int `json:"previous_group_id,omitempty"`
 	// TwoFactorSecret holds the value of the "two_factor_secret" field.
 	TwoFactorSecret string `json:"-"`
 	// Avatar holds the value of the "avatar" field.
@@ -70,9 +78,17 @@ type UserEdges struct {
 	Entities []*Entity `json:"entities,omitempty"`
 	// OauthGrants holds the value of the oauth_grants edge.
 	OauthGrants []*OAuthGrant `json:"oauth_grants,omitempty"`
+	// Orders holds the value of the orders edge.
+	Orders []*Order `json:"orders,omitempty"`
+	// StoragePacks holds the value of the storage_packs edge.
+	StoragePacks []*StoragePack `json:"storage_packs,omitempty"`
+	// ThirdPartyAuths holds the value of the third_party_auths edge.
+	ThirdPartyAuths []*ThirdPartyAuth `json:"third_party_auths,omitempty"`
+	// AuditEvents holds the value of the audit_events edge.
+	AuditEvents []*AuditEvent `json:"audit_events,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [9]bool
+	loadedTypes [13]bool
 }
 
 // GroupOrErr returns the Group value or an error if the edge
@@ -160,6 +176,42 @@ func (e UserEdges) OauthGrantsOrErr() ([]*OAuthGrant, error) {
 	return nil, &NotLoadedError{edge: "oauth_grants"}
 }
 
+// OrdersOrErr returns the Orders value or an error if the edge
+// was not loaded in eager-loading.
+func (e UserEdges) OrdersOrErr() ([]*Order, error) {
+	if e.loadedTypes[9] {
+		return e.Orders, nil
+	}
+	return nil, &NotLoadedError{edge: "orders"}
+}
+
+// StoragePacksOrErr returns the StoragePacks value or an error if the edge
+// was not loaded in eager-loading.
+func (e UserEdges) StoragePacksOrErr() ([]*StoragePack, error) {
+	if e.loadedTypes[10] {
+		return e.StoragePacks, nil
+	}
+	return nil, &NotLoadedError{edge: "storage_packs"}
+}
+
+// ThirdPartyAuthsOrErr returns the ThirdPartyAuths value or an error if the edge
+// was not loaded in eager-loading.
+func (e UserEdges) ThirdPartyAuthsOrErr() ([]*ThirdPartyAuth, error) {
+	if e.loadedTypes[11] {
+		return e.ThirdPartyAuths, nil
+	}
+	return nil, &NotLoadedError{edge: "third_party_auths"}
+}
+
+// AuditEventsOrErr returns the AuditEvents value or an error if the edge
+// was not loaded in eager-loading.
+func (e UserEdges) AuditEventsOrErr() ([]*AuditEvent, error) {
+	if e.loadedTypes[12] {
+		return e.AuditEvents, nil
+	}
+	return nil, &NotLoadedError{edge: "audit_events"}
+}
+
 // scanValues returns the types for scanning values from sql.Rows.
 func (*User) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
@@ -167,11 +219,11 @@ func (*User) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case user.FieldSettings:
 			values[i] = new([]byte)
-		case user.FieldID, user.FieldStorage, user.FieldGroupUsers:
+		case user.FieldID, user.FieldStorage, user.FieldScore, user.FieldPreviousGroupID, user.FieldGroupUsers:
 			values[i] = new(sql.NullInt64)
-		case user.FieldEmail, user.FieldNick, user.FieldPassword, user.FieldStatus, user.FieldTwoFactorSecret, user.FieldAvatar:
+		case user.FieldEmail, user.FieldNick, user.FieldPassword, user.FieldStatus, user.FieldRole, user.FieldTwoFactorSecret, user.FieldAvatar:
 			values[i] = new(sql.NullString)
-		case user.FieldCreatedAt, user.FieldUpdatedAt, user.FieldDeletedAt:
+		case user.FieldCreatedAt, user.FieldUpdatedAt, user.FieldDeletedAt, user.FieldGroupExpires:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -237,11 +289,37 @@ func (u *User) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				u.Status = user.Status(value.String)
 			}
+		case user.FieldRole:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field role", values[i])
+			} else if value.Valid {
+				u.Role = user.Role(value.String)
+			}
 		case user.FieldStorage:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field storage", values[i])
 			} else if value.Valid {
 				u.Storage = value.Int64
+			}
+		case user.FieldScore:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field score", values[i])
+			} else if value.Valid {
+				u.Score = int(value.Int64)
+			}
+		case user.FieldGroupExpires:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field group_expires", values[i])
+			} else if value.Valid {
+				u.GroupExpires = new(time.Time)
+				*u.GroupExpires = value.Time
+			}
+		case user.FieldPreviousGroupID:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field previous_group_id", values[i])
+			} else if value.Valid {
+				u.PreviousGroupID = new(int)
+				*u.PreviousGroupID = int(value.Int64)
 			}
 		case user.FieldTwoFactorSecret:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -327,6 +405,26 @@ func (u *User) QueryOauthGrants() *OAuthGrantQuery {
 	return NewUserClient(u.config).QueryOauthGrants(u)
 }
 
+// QueryOrders queries the "orders" edge of the User entity.
+func (u *User) QueryOrders() *OrderQuery {
+	return NewUserClient(u.config).QueryOrders(u)
+}
+
+// QueryStoragePacks queries the "storage_packs" edge of the User entity.
+func (u *User) QueryStoragePacks() *StoragePackQuery {
+	return NewUserClient(u.config).QueryStoragePacks(u)
+}
+
+// QueryThirdPartyAuths queries the "third_party_auths" edge of the User entity.
+func (u *User) QueryThirdPartyAuths() *ThirdPartyAuthQuery {
+	return NewUserClient(u.config).QueryThirdPartyAuths(u)
+}
+
+// QueryAuditEvents queries the "audit_events" edge of the User entity.
+func (u *User) QueryAuditEvents() *AuditEventQuery {
+	return NewUserClient(u.config).QueryAuditEvents(u)
+}
+
 // Update returns a builder for updating this User.
 // Note that you need to call User.Unwrap() before calling this method if this User
 // was returned from a transaction, and the transaction was committed or rolled back.
@@ -372,8 +470,24 @@ func (u *User) String() string {
 	builder.WriteString("status=")
 	builder.WriteString(fmt.Sprintf("%v", u.Status))
 	builder.WriteString(", ")
+	builder.WriteString("role=")
+	builder.WriteString(fmt.Sprintf("%v", u.Role))
+	builder.WriteString(", ")
 	builder.WriteString("storage=")
 	builder.WriteString(fmt.Sprintf("%v", u.Storage))
+	builder.WriteString(", ")
+	builder.WriteString("score=")
+	builder.WriteString(fmt.Sprintf("%v", u.Score))
+	builder.WriteString(", ")
+	if v := u.GroupExpires; v != nil {
+		builder.WriteString("group_expires=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
+	builder.WriteString(", ")
+	if v := u.PreviousGroupID; v != nil {
+		builder.WriteString("previous_group_id=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
 	builder.WriteString(", ")
 	builder.WriteString("two_factor_secret=<sensitive>")
 	builder.WriteString(", ")
@@ -441,6 +555,30 @@ func (e *User) SetEntities(v []*Entity) {
 func (e *User) SetOauthGrants(v []*OAuthGrant) {
 	e.Edges.OauthGrants = v
 	e.Edges.loadedTypes[8] = true
+}
+
+// SetOrders manually set the edge as loaded state.
+func (e *User) SetOrders(v []*Order) {
+	e.Edges.Orders = v
+	e.Edges.loadedTypes[9] = true
+}
+
+// SetStoragePacks manually set the edge as loaded state.
+func (e *User) SetStoragePacks(v []*StoragePack) {
+	e.Edges.StoragePacks = v
+	e.Edges.loadedTypes[10] = true
+}
+
+// SetThirdPartyAuths manually set the edge as loaded state.
+func (e *User) SetThirdPartyAuths(v []*ThirdPartyAuth) {
+	e.Edges.ThirdPartyAuths = v
+	e.Edges.loadedTypes[11] = true
+}
+
+// SetAuditEvents manually set the edge as loaded state.
+func (e *User) SetAuditEvents(v []*AuditEvent) {
+	e.Edges.AuditEvents = v
+	e.Edges.loadedTypes[12] = true
 }
 
 // Users is a parsable slice of User.

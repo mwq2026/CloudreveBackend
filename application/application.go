@@ -22,6 +22,7 @@ import (
 	"github.com/cloudreve/Cloudreve/v4/pkg/setting"
 	"github.com/cloudreve/Cloudreve/v4/pkg/util"
 	"github.com/cloudreve/Cloudreve/v4/routers"
+	"github.com/cloudreve/Cloudreve/v4/service/vas"
 	"github.com/gin-gonic/gin"
 )
 
@@ -98,6 +99,10 @@ func (s *server) Start() error {
 			dep := dependency.FromContext(ctx)
 			cred := dep.CredManager()
 			cred.RefreshAll(ctx)
+		})
+		crontab.Register(setting.CronTypeNotifyUser, func(ctx context.Context) {
+			dep := dependency.FromContext(ctx)
+			vas.ProcessExpiredMembershipsAndQuotas(ctx, dep)
 		})
 
 		// Initialize email queue before user traffic starts.

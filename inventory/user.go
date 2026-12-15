@@ -580,8 +580,12 @@ func (c *userClient) Upsert(ctx context.Context, u *ent.User, password, twoFa st
 			SetNick(u.Nick).
 			SetAvatar(u.Avatar).
 			SetStatus(u.Status).
+			SetRole(normalizeUserRole(u.Role)).
 			SetGroupID(u.GroupUsers).
 			SetPassword(u.Password).
+			SetScore(u.Score).
+			SetNillableGroupExpires(u.GroupExpires).
+			SetNillablePreviousGroupID(u.PreviousGroupID).
 			SetSettings(&types.UserSetting{})
 
 		if password != "" {
@@ -600,7 +604,19 @@ func (c *userClient) Upsert(ctx context.Context, u *ent.User, password, twoFa st
 		SetNick(u.Nick).
 		SetAvatar(u.Avatar).
 		SetStatus(u.Status).
-		SetGroupID(u.GroupUsers)
+		SetRole(normalizeUserRole(u.Role)).
+		SetGroupID(u.GroupUsers).
+		SetScore(u.Score)
+	if u.GroupExpires != nil {
+		q.SetGroupExpires(*u.GroupExpires)
+	} else {
+		q.ClearGroupExpires()
+	}
+	if u.PreviousGroupID != nil && *u.PreviousGroupID > 0 {
+		q.SetPreviousGroupID(*u.PreviousGroupID)
+	} else {
+		q.ClearPreviousGroupID()
+	}
 
 	if password != "" {
 		pwdDigest, err := digestPassword(password)
@@ -711,4 +727,11 @@ func digestPassword(password string) (string, error) {
 
 	//存储 Salt 值和摘要， ":"分割
 	return salt + ":" + string(bs), nil
+}
+
+func normalizeUserRole(r user.Role) user.Role {
+	if r == "" {
+		return user.RoleStandard
+	}
+	return r
 }

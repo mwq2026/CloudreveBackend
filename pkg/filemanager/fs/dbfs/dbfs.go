@@ -11,6 +11,7 @@ import (
 
 	"github.com/cloudreve/Cloudreve/v4/application/constants"
 	"github.com/cloudreve/Cloudreve/v4/ent"
+	"github.com/cloudreve/Cloudreve/v4/ent/storagepack"
 	"github.com/cloudreve/Cloudreve/v4/inventory"
 	"github.com/cloudreve/Cloudreve/v4/inventory/types"
 	"github.com/cloudreve/Cloudreve/v4/pkg/cache"
@@ -249,6 +250,18 @@ func (f *DBFS) Capacity(ctx context.Context, u *ent.User) (*fs.Capacity, error) 
 
 	res.Used = u.Storage
 	res.Total = requesterGroup.MaxStorage
+	if u.ID > 0 && f.userClient != nil {
+		if db := f.userClient.GetClient(); db != nil {
+			packs, packErr := db.StoragePack.Query().
+				Where(storagepack.UserIDEQ(u.ID), storagepack.ActiveTimeLTE(time.Now()), storagepack.ExpiredTimeGT(time.Now())).
+				All(ctx)
+			if packErr == nil {
+				for _, p := range packs {
+					res.Total += p.Size
+				}
+			}
+		}
+	}
 	return res, nil
 }
 

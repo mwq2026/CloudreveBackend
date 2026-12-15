@@ -11,16 +11,20 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/cloudreve/Cloudreve/v4/ent/auditevent"
 	"github.com/cloudreve/Cloudreve/v4/ent/davaccount"
 	"github.com/cloudreve/Cloudreve/v4/ent/entity"
 	"github.com/cloudreve/Cloudreve/v4/ent/file"
 	"github.com/cloudreve/Cloudreve/v4/ent/fsevent"
 	"github.com/cloudreve/Cloudreve/v4/ent/group"
 	"github.com/cloudreve/Cloudreve/v4/ent/oauthgrant"
+	"github.com/cloudreve/Cloudreve/v4/ent/order"
 	"github.com/cloudreve/Cloudreve/v4/ent/passkey"
 	"github.com/cloudreve/Cloudreve/v4/ent/predicate"
 	"github.com/cloudreve/Cloudreve/v4/ent/share"
+	"github.com/cloudreve/Cloudreve/v4/ent/storagepack"
 	"github.com/cloudreve/Cloudreve/v4/ent/task"
+	"github.com/cloudreve/Cloudreve/v4/ent/thirdpartyauth"
 	"github.com/cloudreve/Cloudreve/v4/ent/user"
 	"github.com/cloudreve/Cloudreve/v4/inventory/types"
 )
@@ -126,6 +130,20 @@ func (uu *UserUpdate) SetNillableStatus(u *user.Status) *UserUpdate {
 	return uu
 }
 
+// SetRole sets the "role" field.
+func (uu *UserUpdate) SetRole(u user.Role) *UserUpdate {
+	uu.mutation.SetRole(u)
+	return uu
+}
+
+// SetNillableRole sets the "role" field if the given value is not nil.
+func (uu *UserUpdate) SetNillableRole(u *user.Role) *UserUpdate {
+	if u != nil {
+		uu.SetRole(*u)
+	}
+	return uu
+}
+
 // SetStorage sets the "storage" field.
 func (uu *UserUpdate) SetStorage(i int64) *UserUpdate {
 	uu.mutation.ResetStorage()
@@ -144,6 +162,74 @@ func (uu *UserUpdate) SetNillableStorage(i *int64) *UserUpdate {
 // AddStorage adds i to the "storage" field.
 func (uu *UserUpdate) AddStorage(i int64) *UserUpdate {
 	uu.mutation.AddStorage(i)
+	return uu
+}
+
+// SetScore sets the "score" field.
+func (uu *UserUpdate) SetScore(i int) *UserUpdate {
+	uu.mutation.ResetScore()
+	uu.mutation.SetScore(i)
+	return uu
+}
+
+// SetNillableScore sets the "score" field if the given value is not nil.
+func (uu *UserUpdate) SetNillableScore(i *int) *UserUpdate {
+	if i != nil {
+		uu.SetScore(*i)
+	}
+	return uu
+}
+
+// AddScore adds i to the "score" field.
+func (uu *UserUpdate) AddScore(i int) *UserUpdate {
+	uu.mutation.AddScore(i)
+	return uu
+}
+
+// SetGroupExpires sets the "group_expires" field.
+func (uu *UserUpdate) SetGroupExpires(t time.Time) *UserUpdate {
+	uu.mutation.SetGroupExpires(t)
+	return uu
+}
+
+// SetNillableGroupExpires sets the "group_expires" field if the given value is not nil.
+func (uu *UserUpdate) SetNillableGroupExpires(t *time.Time) *UserUpdate {
+	if t != nil {
+		uu.SetGroupExpires(*t)
+	}
+	return uu
+}
+
+// ClearGroupExpires clears the value of the "group_expires" field.
+func (uu *UserUpdate) ClearGroupExpires() *UserUpdate {
+	uu.mutation.ClearGroupExpires()
+	return uu
+}
+
+// SetPreviousGroupID sets the "previous_group_id" field.
+func (uu *UserUpdate) SetPreviousGroupID(i int) *UserUpdate {
+	uu.mutation.ResetPreviousGroupID()
+	uu.mutation.SetPreviousGroupID(i)
+	return uu
+}
+
+// SetNillablePreviousGroupID sets the "previous_group_id" field if the given value is not nil.
+func (uu *UserUpdate) SetNillablePreviousGroupID(i *int) *UserUpdate {
+	if i != nil {
+		uu.SetPreviousGroupID(*i)
+	}
+	return uu
+}
+
+// AddPreviousGroupID adds i to the "previous_group_id" field.
+func (uu *UserUpdate) AddPreviousGroupID(i int) *UserUpdate {
+	uu.mutation.AddPreviousGroupID(i)
+	return uu
+}
+
+// ClearPreviousGroupID clears the value of the "previous_group_id" field.
+func (uu *UserUpdate) ClearPreviousGroupID() *UserUpdate {
+	uu.mutation.ClearPreviousGroupID()
 	return uu
 }
 
@@ -344,6 +430,66 @@ func (uu *UserUpdate) AddOauthGrants(o ...*OAuthGrant) *UserUpdate {
 	return uu.AddOauthGrantIDs(ids...)
 }
 
+// AddOrderIDs adds the "orders" edge to the Order entity by IDs.
+func (uu *UserUpdate) AddOrderIDs(ids ...int) *UserUpdate {
+	uu.mutation.AddOrderIDs(ids...)
+	return uu
+}
+
+// AddOrders adds the "orders" edges to the Order entity.
+func (uu *UserUpdate) AddOrders(o ...*Order) *UserUpdate {
+	ids := make([]int, len(o))
+	for i := range o {
+		ids[i] = o[i].ID
+	}
+	return uu.AddOrderIDs(ids...)
+}
+
+// AddStoragePackIDs adds the "storage_packs" edge to the StoragePack entity by IDs.
+func (uu *UserUpdate) AddStoragePackIDs(ids ...int) *UserUpdate {
+	uu.mutation.AddStoragePackIDs(ids...)
+	return uu
+}
+
+// AddStoragePacks adds the "storage_packs" edges to the StoragePack entity.
+func (uu *UserUpdate) AddStoragePacks(s ...*StoragePack) *UserUpdate {
+	ids := make([]int, len(s))
+	for i := range s {
+		ids[i] = s[i].ID
+	}
+	return uu.AddStoragePackIDs(ids...)
+}
+
+// AddThirdPartyAuthIDs adds the "third_party_auths" edge to the ThirdPartyAuth entity by IDs.
+func (uu *UserUpdate) AddThirdPartyAuthIDs(ids ...int) *UserUpdate {
+	uu.mutation.AddThirdPartyAuthIDs(ids...)
+	return uu
+}
+
+// AddThirdPartyAuths adds the "third_party_auths" edges to the ThirdPartyAuth entity.
+func (uu *UserUpdate) AddThirdPartyAuths(t ...*ThirdPartyAuth) *UserUpdate {
+	ids := make([]int, len(t))
+	for i := range t {
+		ids[i] = t[i].ID
+	}
+	return uu.AddThirdPartyAuthIDs(ids...)
+}
+
+// AddAuditEventIDs adds the "audit_events" edge to the AuditEvent entity by IDs.
+func (uu *UserUpdate) AddAuditEventIDs(ids ...int) *UserUpdate {
+	uu.mutation.AddAuditEventIDs(ids...)
+	return uu
+}
+
+// AddAuditEvents adds the "audit_events" edges to the AuditEvent entity.
+func (uu *UserUpdate) AddAuditEvents(a ...*AuditEvent) *UserUpdate {
+	ids := make([]int, len(a))
+	for i := range a {
+		ids[i] = a[i].ID
+	}
+	return uu.AddAuditEventIDs(ids...)
+}
+
 // Mutation returns the UserMutation object of the builder.
 func (uu *UserUpdate) Mutation() *UserMutation {
 	return uu.mutation
@@ -523,6 +669,90 @@ func (uu *UserUpdate) RemoveOauthGrants(o ...*OAuthGrant) *UserUpdate {
 	return uu.RemoveOauthGrantIDs(ids...)
 }
 
+// ClearOrders clears all "orders" edges to the Order entity.
+func (uu *UserUpdate) ClearOrders() *UserUpdate {
+	uu.mutation.ClearOrders()
+	return uu
+}
+
+// RemoveOrderIDs removes the "orders" edge to Order entities by IDs.
+func (uu *UserUpdate) RemoveOrderIDs(ids ...int) *UserUpdate {
+	uu.mutation.RemoveOrderIDs(ids...)
+	return uu
+}
+
+// RemoveOrders removes "orders" edges to Order entities.
+func (uu *UserUpdate) RemoveOrders(o ...*Order) *UserUpdate {
+	ids := make([]int, len(o))
+	for i := range o {
+		ids[i] = o[i].ID
+	}
+	return uu.RemoveOrderIDs(ids...)
+}
+
+// ClearStoragePacks clears all "storage_packs" edges to the StoragePack entity.
+func (uu *UserUpdate) ClearStoragePacks() *UserUpdate {
+	uu.mutation.ClearStoragePacks()
+	return uu
+}
+
+// RemoveStoragePackIDs removes the "storage_packs" edge to StoragePack entities by IDs.
+func (uu *UserUpdate) RemoveStoragePackIDs(ids ...int) *UserUpdate {
+	uu.mutation.RemoveStoragePackIDs(ids...)
+	return uu
+}
+
+// RemoveStoragePacks removes "storage_packs" edges to StoragePack entities.
+func (uu *UserUpdate) RemoveStoragePacks(s ...*StoragePack) *UserUpdate {
+	ids := make([]int, len(s))
+	for i := range s {
+		ids[i] = s[i].ID
+	}
+	return uu.RemoveStoragePackIDs(ids...)
+}
+
+// ClearThirdPartyAuths clears all "third_party_auths" edges to the ThirdPartyAuth entity.
+func (uu *UserUpdate) ClearThirdPartyAuths() *UserUpdate {
+	uu.mutation.ClearThirdPartyAuths()
+	return uu
+}
+
+// RemoveThirdPartyAuthIDs removes the "third_party_auths" edge to ThirdPartyAuth entities by IDs.
+func (uu *UserUpdate) RemoveThirdPartyAuthIDs(ids ...int) *UserUpdate {
+	uu.mutation.RemoveThirdPartyAuthIDs(ids...)
+	return uu
+}
+
+// RemoveThirdPartyAuths removes "third_party_auths" edges to ThirdPartyAuth entities.
+func (uu *UserUpdate) RemoveThirdPartyAuths(t ...*ThirdPartyAuth) *UserUpdate {
+	ids := make([]int, len(t))
+	for i := range t {
+		ids[i] = t[i].ID
+	}
+	return uu.RemoveThirdPartyAuthIDs(ids...)
+}
+
+// ClearAuditEvents clears all "audit_events" edges to the AuditEvent entity.
+func (uu *UserUpdate) ClearAuditEvents() *UserUpdate {
+	uu.mutation.ClearAuditEvents()
+	return uu
+}
+
+// RemoveAuditEventIDs removes the "audit_events" edge to AuditEvent entities by IDs.
+func (uu *UserUpdate) RemoveAuditEventIDs(ids ...int) *UserUpdate {
+	uu.mutation.RemoveAuditEventIDs(ids...)
+	return uu
+}
+
+// RemoveAuditEvents removes "audit_events" edges to AuditEvent entities.
+func (uu *UserUpdate) RemoveAuditEvents(a ...*AuditEvent) *UserUpdate {
+	ids := make([]int, len(a))
+	for i := range a {
+		ids[i] = a[i].ID
+	}
+	return uu.RemoveAuditEventIDs(ids...)
+}
+
 // Save executes the query and returns the number of nodes affected by the update operation.
 func (uu *UserUpdate) Save(ctx context.Context) (int, error) {
 	if err := uu.defaults(); err != nil {
@@ -582,6 +812,11 @@ func (uu *UserUpdate) check() error {
 			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "User.status": %w`, err)}
 		}
 	}
+	if v, ok := uu.mutation.Role(); ok {
+		if err := user.RoleValidator(v); err != nil {
+			return &ValidationError{Name: "role", err: fmt.Errorf(`ent: validator failed for field "User.role": %w`, err)}
+		}
+	}
 	if _, ok := uu.mutation.GroupID(); uu.mutation.GroupCleared() && !ok {
 		return errors.New(`ent: clearing a required unique edge "User.group"`)
 	}
@@ -624,11 +859,35 @@ func (uu *UserUpdate) sqlSave(ctx context.Context) (n int, err error) {
 	if value, ok := uu.mutation.Status(); ok {
 		_spec.SetField(user.FieldStatus, field.TypeEnum, value)
 	}
+	if value, ok := uu.mutation.Role(); ok {
+		_spec.SetField(user.FieldRole, field.TypeEnum, value)
+	}
 	if value, ok := uu.mutation.Storage(); ok {
 		_spec.SetField(user.FieldStorage, field.TypeInt64, value)
 	}
 	if value, ok := uu.mutation.AddedStorage(); ok {
 		_spec.AddField(user.FieldStorage, field.TypeInt64, value)
+	}
+	if value, ok := uu.mutation.Score(); ok {
+		_spec.SetField(user.FieldScore, field.TypeInt, value)
+	}
+	if value, ok := uu.mutation.AddedScore(); ok {
+		_spec.AddField(user.FieldScore, field.TypeInt, value)
+	}
+	if value, ok := uu.mutation.GroupExpires(); ok {
+		_spec.SetField(user.FieldGroupExpires, field.TypeTime, value)
+	}
+	if uu.mutation.GroupExpiresCleared() {
+		_spec.ClearField(user.FieldGroupExpires, field.TypeTime)
+	}
+	if value, ok := uu.mutation.PreviousGroupID(); ok {
+		_spec.SetField(user.FieldPreviousGroupID, field.TypeInt, value)
+	}
+	if value, ok := uu.mutation.AddedPreviousGroupID(); ok {
+		_spec.AddField(user.FieldPreviousGroupID, field.TypeInt, value)
+	}
+	if uu.mutation.PreviousGroupIDCleared() {
+		_spec.ClearField(user.FieldPreviousGroupID, field.TypeInt)
 	}
 	if value, ok := uu.mutation.TwoFactorSecret(); ok {
 		_spec.SetField(user.FieldTwoFactorSecret, field.TypeString, value)
@@ -1037,6 +1296,186 @@ func (uu *UserUpdate) sqlSave(ctx context.Context) (n int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if uu.mutation.OrdersCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.OrdersTable,
+			Columns: []string{user.OrdersColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(order.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := uu.mutation.RemovedOrdersIDs(); len(nodes) > 0 && !uu.mutation.OrdersCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.OrdersTable,
+			Columns: []string{user.OrdersColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(order.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := uu.mutation.OrdersIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.OrdersTable,
+			Columns: []string{user.OrdersColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(order.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if uu.mutation.StoragePacksCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.StoragePacksTable,
+			Columns: []string{user.StoragePacksColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(storagepack.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := uu.mutation.RemovedStoragePacksIDs(); len(nodes) > 0 && !uu.mutation.StoragePacksCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.StoragePacksTable,
+			Columns: []string{user.StoragePacksColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(storagepack.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := uu.mutation.StoragePacksIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.StoragePacksTable,
+			Columns: []string{user.StoragePacksColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(storagepack.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if uu.mutation.ThirdPartyAuthsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.ThirdPartyAuthsTable,
+			Columns: []string{user.ThirdPartyAuthsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(thirdpartyauth.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := uu.mutation.RemovedThirdPartyAuthsIDs(); len(nodes) > 0 && !uu.mutation.ThirdPartyAuthsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.ThirdPartyAuthsTable,
+			Columns: []string{user.ThirdPartyAuthsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(thirdpartyauth.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := uu.mutation.ThirdPartyAuthsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.ThirdPartyAuthsTable,
+			Columns: []string{user.ThirdPartyAuthsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(thirdpartyauth.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if uu.mutation.AuditEventsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.AuditEventsTable,
+			Columns: []string{user.AuditEventsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(auditevent.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := uu.mutation.RemovedAuditEventsIDs(); len(nodes) > 0 && !uu.mutation.AuditEventsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.AuditEventsTable,
+			Columns: []string{user.AuditEventsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(auditevent.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := uu.mutation.AuditEventsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.AuditEventsTable,
+			Columns: []string{user.AuditEventsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(auditevent.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	if n, err = sqlgraph.UpdateNodes(ctx, uu.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
 			err = &NotFoundError{user.Label}
@@ -1145,6 +1584,20 @@ func (uuo *UserUpdateOne) SetNillableStatus(u *user.Status) *UserUpdateOne {
 	return uuo
 }
 
+// SetRole sets the "role" field.
+func (uuo *UserUpdateOne) SetRole(u user.Role) *UserUpdateOne {
+	uuo.mutation.SetRole(u)
+	return uuo
+}
+
+// SetNillableRole sets the "role" field if the given value is not nil.
+func (uuo *UserUpdateOne) SetNillableRole(u *user.Role) *UserUpdateOne {
+	if u != nil {
+		uuo.SetRole(*u)
+	}
+	return uuo
+}
+
 // SetStorage sets the "storage" field.
 func (uuo *UserUpdateOne) SetStorage(i int64) *UserUpdateOne {
 	uuo.mutation.ResetStorage()
@@ -1163,6 +1616,74 @@ func (uuo *UserUpdateOne) SetNillableStorage(i *int64) *UserUpdateOne {
 // AddStorage adds i to the "storage" field.
 func (uuo *UserUpdateOne) AddStorage(i int64) *UserUpdateOne {
 	uuo.mutation.AddStorage(i)
+	return uuo
+}
+
+// SetScore sets the "score" field.
+func (uuo *UserUpdateOne) SetScore(i int) *UserUpdateOne {
+	uuo.mutation.ResetScore()
+	uuo.mutation.SetScore(i)
+	return uuo
+}
+
+// SetNillableScore sets the "score" field if the given value is not nil.
+func (uuo *UserUpdateOne) SetNillableScore(i *int) *UserUpdateOne {
+	if i != nil {
+		uuo.SetScore(*i)
+	}
+	return uuo
+}
+
+// AddScore adds i to the "score" field.
+func (uuo *UserUpdateOne) AddScore(i int) *UserUpdateOne {
+	uuo.mutation.AddScore(i)
+	return uuo
+}
+
+// SetGroupExpires sets the "group_expires" field.
+func (uuo *UserUpdateOne) SetGroupExpires(t time.Time) *UserUpdateOne {
+	uuo.mutation.SetGroupExpires(t)
+	return uuo
+}
+
+// SetNillableGroupExpires sets the "group_expires" field if the given value is not nil.
+func (uuo *UserUpdateOne) SetNillableGroupExpires(t *time.Time) *UserUpdateOne {
+	if t != nil {
+		uuo.SetGroupExpires(*t)
+	}
+	return uuo
+}
+
+// ClearGroupExpires clears the value of the "group_expires" field.
+func (uuo *UserUpdateOne) ClearGroupExpires() *UserUpdateOne {
+	uuo.mutation.ClearGroupExpires()
+	return uuo
+}
+
+// SetPreviousGroupID sets the "previous_group_id" field.
+func (uuo *UserUpdateOne) SetPreviousGroupID(i int) *UserUpdateOne {
+	uuo.mutation.ResetPreviousGroupID()
+	uuo.mutation.SetPreviousGroupID(i)
+	return uuo
+}
+
+// SetNillablePreviousGroupID sets the "previous_group_id" field if the given value is not nil.
+func (uuo *UserUpdateOne) SetNillablePreviousGroupID(i *int) *UserUpdateOne {
+	if i != nil {
+		uuo.SetPreviousGroupID(*i)
+	}
+	return uuo
+}
+
+// AddPreviousGroupID adds i to the "previous_group_id" field.
+func (uuo *UserUpdateOne) AddPreviousGroupID(i int) *UserUpdateOne {
+	uuo.mutation.AddPreviousGroupID(i)
+	return uuo
+}
+
+// ClearPreviousGroupID clears the value of the "previous_group_id" field.
+func (uuo *UserUpdateOne) ClearPreviousGroupID() *UserUpdateOne {
+	uuo.mutation.ClearPreviousGroupID()
 	return uuo
 }
 
@@ -1363,6 +1884,66 @@ func (uuo *UserUpdateOne) AddOauthGrants(o ...*OAuthGrant) *UserUpdateOne {
 	return uuo.AddOauthGrantIDs(ids...)
 }
 
+// AddOrderIDs adds the "orders" edge to the Order entity by IDs.
+func (uuo *UserUpdateOne) AddOrderIDs(ids ...int) *UserUpdateOne {
+	uuo.mutation.AddOrderIDs(ids...)
+	return uuo
+}
+
+// AddOrders adds the "orders" edges to the Order entity.
+func (uuo *UserUpdateOne) AddOrders(o ...*Order) *UserUpdateOne {
+	ids := make([]int, len(o))
+	for i := range o {
+		ids[i] = o[i].ID
+	}
+	return uuo.AddOrderIDs(ids...)
+}
+
+// AddStoragePackIDs adds the "storage_packs" edge to the StoragePack entity by IDs.
+func (uuo *UserUpdateOne) AddStoragePackIDs(ids ...int) *UserUpdateOne {
+	uuo.mutation.AddStoragePackIDs(ids...)
+	return uuo
+}
+
+// AddStoragePacks adds the "storage_packs" edges to the StoragePack entity.
+func (uuo *UserUpdateOne) AddStoragePacks(s ...*StoragePack) *UserUpdateOne {
+	ids := make([]int, len(s))
+	for i := range s {
+		ids[i] = s[i].ID
+	}
+	return uuo.AddStoragePackIDs(ids...)
+}
+
+// AddThirdPartyAuthIDs adds the "third_party_auths" edge to the ThirdPartyAuth entity by IDs.
+func (uuo *UserUpdateOne) AddThirdPartyAuthIDs(ids ...int) *UserUpdateOne {
+	uuo.mutation.AddThirdPartyAuthIDs(ids...)
+	return uuo
+}
+
+// AddThirdPartyAuths adds the "third_party_auths" edges to the ThirdPartyAuth entity.
+func (uuo *UserUpdateOne) AddThirdPartyAuths(t ...*ThirdPartyAuth) *UserUpdateOne {
+	ids := make([]int, len(t))
+	for i := range t {
+		ids[i] = t[i].ID
+	}
+	return uuo.AddThirdPartyAuthIDs(ids...)
+}
+
+// AddAuditEventIDs adds the "audit_events" edge to the AuditEvent entity by IDs.
+func (uuo *UserUpdateOne) AddAuditEventIDs(ids ...int) *UserUpdateOne {
+	uuo.mutation.AddAuditEventIDs(ids...)
+	return uuo
+}
+
+// AddAuditEvents adds the "audit_events" edges to the AuditEvent entity.
+func (uuo *UserUpdateOne) AddAuditEvents(a ...*AuditEvent) *UserUpdateOne {
+	ids := make([]int, len(a))
+	for i := range a {
+		ids[i] = a[i].ID
+	}
+	return uuo.AddAuditEventIDs(ids...)
+}
+
 // Mutation returns the UserMutation object of the builder.
 func (uuo *UserUpdateOne) Mutation() *UserMutation {
 	return uuo.mutation
@@ -1542,6 +2123,90 @@ func (uuo *UserUpdateOne) RemoveOauthGrants(o ...*OAuthGrant) *UserUpdateOne {
 	return uuo.RemoveOauthGrantIDs(ids...)
 }
 
+// ClearOrders clears all "orders" edges to the Order entity.
+func (uuo *UserUpdateOne) ClearOrders() *UserUpdateOne {
+	uuo.mutation.ClearOrders()
+	return uuo
+}
+
+// RemoveOrderIDs removes the "orders" edge to Order entities by IDs.
+func (uuo *UserUpdateOne) RemoveOrderIDs(ids ...int) *UserUpdateOne {
+	uuo.mutation.RemoveOrderIDs(ids...)
+	return uuo
+}
+
+// RemoveOrders removes "orders" edges to Order entities.
+func (uuo *UserUpdateOne) RemoveOrders(o ...*Order) *UserUpdateOne {
+	ids := make([]int, len(o))
+	for i := range o {
+		ids[i] = o[i].ID
+	}
+	return uuo.RemoveOrderIDs(ids...)
+}
+
+// ClearStoragePacks clears all "storage_packs" edges to the StoragePack entity.
+func (uuo *UserUpdateOne) ClearStoragePacks() *UserUpdateOne {
+	uuo.mutation.ClearStoragePacks()
+	return uuo
+}
+
+// RemoveStoragePackIDs removes the "storage_packs" edge to StoragePack entities by IDs.
+func (uuo *UserUpdateOne) RemoveStoragePackIDs(ids ...int) *UserUpdateOne {
+	uuo.mutation.RemoveStoragePackIDs(ids...)
+	return uuo
+}
+
+// RemoveStoragePacks removes "storage_packs" edges to StoragePack entities.
+func (uuo *UserUpdateOne) RemoveStoragePacks(s ...*StoragePack) *UserUpdateOne {
+	ids := make([]int, len(s))
+	for i := range s {
+		ids[i] = s[i].ID
+	}
+	return uuo.RemoveStoragePackIDs(ids...)
+}
+
+// ClearThirdPartyAuths clears all "third_party_auths" edges to the ThirdPartyAuth entity.
+func (uuo *UserUpdateOne) ClearThirdPartyAuths() *UserUpdateOne {
+	uuo.mutation.ClearThirdPartyAuths()
+	return uuo
+}
+
+// RemoveThirdPartyAuthIDs removes the "third_party_auths" edge to ThirdPartyAuth entities by IDs.
+func (uuo *UserUpdateOne) RemoveThirdPartyAuthIDs(ids ...int) *UserUpdateOne {
+	uuo.mutation.RemoveThirdPartyAuthIDs(ids...)
+	return uuo
+}
+
+// RemoveThirdPartyAuths removes "third_party_auths" edges to ThirdPartyAuth entities.
+func (uuo *UserUpdateOne) RemoveThirdPartyAuths(t ...*ThirdPartyAuth) *UserUpdateOne {
+	ids := make([]int, len(t))
+	for i := range t {
+		ids[i] = t[i].ID
+	}
+	return uuo.RemoveThirdPartyAuthIDs(ids...)
+}
+
+// ClearAuditEvents clears all "audit_events" edges to the AuditEvent entity.
+func (uuo *UserUpdateOne) ClearAuditEvents() *UserUpdateOne {
+	uuo.mutation.ClearAuditEvents()
+	return uuo
+}
+
+// RemoveAuditEventIDs removes the "audit_events" edge to AuditEvent entities by IDs.
+func (uuo *UserUpdateOne) RemoveAuditEventIDs(ids ...int) *UserUpdateOne {
+	uuo.mutation.RemoveAuditEventIDs(ids...)
+	return uuo
+}
+
+// RemoveAuditEvents removes "audit_events" edges to AuditEvent entities.
+func (uuo *UserUpdateOne) RemoveAuditEvents(a ...*AuditEvent) *UserUpdateOne {
+	ids := make([]int, len(a))
+	for i := range a {
+		ids[i] = a[i].ID
+	}
+	return uuo.RemoveAuditEventIDs(ids...)
+}
+
 // Where appends a list predicates to the UserUpdate builder.
 func (uuo *UserUpdateOne) Where(ps ...predicate.User) *UserUpdateOne {
 	uuo.mutation.Where(ps...)
@@ -1614,6 +2279,11 @@ func (uuo *UserUpdateOne) check() error {
 			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "User.status": %w`, err)}
 		}
 	}
+	if v, ok := uuo.mutation.Role(); ok {
+		if err := user.RoleValidator(v); err != nil {
+			return &ValidationError{Name: "role", err: fmt.Errorf(`ent: validator failed for field "User.role": %w`, err)}
+		}
+	}
 	if _, ok := uuo.mutation.GroupID(); uuo.mutation.GroupCleared() && !ok {
 		return errors.New(`ent: clearing a required unique edge "User.group"`)
 	}
@@ -1673,11 +2343,35 @@ func (uuo *UserUpdateOne) sqlSave(ctx context.Context) (_node *User, err error) 
 	if value, ok := uuo.mutation.Status(); ok {
 		_spec.SetField(user.FieldStatus, field.TypeEnum, value)
 	}
+	if value, ok := uuo.mutation.Role(); ok {
+		_spec.SetField(user.FieldRole, field.TypeEnum, value)
+	}
 	if value, ok := uuo.mutation.Storage(); ok {
 		_spec.SetField(user.FieldStorage, field.TypeInt64, value)
 	}
 	if value, ok := uuo.mutation.AddedStorage(); ok {
 		_spec.AddField(user.FieldStorage, field.TypeInt64, value)
+	}
+	if value, ok := uuo.mutation.Score(); ok {
+		_spec.SetField(user.FieldScore, field.TypeInt, value)
+	}
+	if value, ok := uuo.mutation.AddedScore(); ok {
+		_spec.AddField(user.FieldScore, field.TypeInt, value)
+	}
+	if value, ok := uuo.mutation.GroupExpires(); ok {
+		_spec.SetField(user.FieldGroupExpires, field.TypeTime, value)
+	}
+	if uuo.mutation.GroupExpiresCleared() {
+		_spec.ClearField(user.FieldGroupExpires, field.TypeTime)
+	}
+	if value, ok := uuo.mutation.PreviousGroupID(); ok {
+		_spec.SetField(user.FieldPreviousGroupID, field.TypeInt, value)
+	}
+	if value, ok := uuo.mutation.AddedPreviousGroupID(); ok {
+		_spec.AddField(user.FieldPreviousGroupID, field.TypeInt, value)
+	}
+	if uuo.mutation.PreviousGroupIDCleared() {
+		_spec.ClearField(user.FieldPreviousGroupID, field.TypeInt)
 	}
 	if value, ok := uuo.mutation.TwoFactorSecret(); ok {
 		_spec.SetField(user.FieldTwoFactorSecret, field.TypeString, value)
@@ -2079,6 +2773,186 @@ func (uuo *UserUpdateOne) sqlSave(ctx context.Context) (_node *User, err error) 
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(oauthgrant.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if uuo.mutation.OrdersCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.OrdersTable,
+			Columns: []string{user.OrdersColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(order.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := uuo.mutation.RemovedOrdersIDs(); len(nodes) > 0 && !uuo.mutation.OrdersCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.OrdersTable,
+			Columns: []string{user.OrdersColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(order.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := uuo.mutation.OrdersIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.OrdersTable,
+			Columns: []string{user.OrdersColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(order.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if uuo.mutation.StoragePacksCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.StoragePacksTable,
+			Columns: []string{user.StoragePacksColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(storagepack.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := uuo.mutation.RemovedStoragePacksIDs(); len(nodes) > 0 && !uuo.mutation.StoragePacksCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.StoragePacksTable,
+			Columns: []string{user.StoragePacksColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(storagepack.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := uuo.mutation.StoragePacksIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.StoragePacksTable,
+			Columns: []string{user.StoragePacksColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(storagepack.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if uuo.mutation.ThirdPartyAuthsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.ThirdPartyAuthsTable,
+			Columns: []string{user.ThirdPartyAuthsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(thirdpartyauth.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := uuo.mutation.RemovedThirdPartyAuthsIDs(); len(nodes) > 0 && !uuo.mutation.ThirdPartyAuthsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.ThirdPartyAuthsTable,
+			Columns: []string{user.ThirdPartyAuthsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(thirdpartyauth.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := uuo.mutation.ThirdPartyAuthsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.ThirdPartyAuthsTable,
+			Columns: []string{user.ThirdPartyAuthsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(thirdpartyauth.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if uuo.mutation.AuditEventsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.AuditEventsTable,
+			Columns: []string{user.AuditEventsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(auditevent.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := uuo.mutation.RemovedAuditEventsIDs(); len(nodes) > 0 && !uuo.mutation.AuditEventsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.AuditEventsTable,
+			Columns: []string{user.AuditEventsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(auditevent.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := uuo.mutation.AuditEventsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.AuditEventsTable,
+			Columns: []string{user.AuditEventsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(auditevent.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {

@@ -2,6 +2,7 @@ package schema
 
 import (
 	"entgo.io/ent"
+	"entgo.io/ent/dialect"
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
 	"github.com/cloudreve/Cloudreve/v4/inventory/types"
@@ -25,8 +26,22 @@ func (User) Fields() []ent.Field {
 		field.Enum("status").
 			Values("active", "inactive", "manual_banned", "sys_banned").
 			Default("active"),
+		field.Enum("role").
+			Values("standard", "preview_viewer").
+			Default("standard"),
 		field.Int64("storage").
 			Default(0),
+		field.Int("score").
+			Default(0),
+		field.Time("group_expires").
+			Optional().
+			Nillable().
+			SchemaType(map[string]string{
+				dialect.MySQL: "datetime",
+			}),
+		field.Int("previous_group_id").
+			Optional().
+			Nillable(),
 		field.String("two_factor_secret").
 			Sensitive().
 			Optional(),
@@ -54,6 +69,10 @@ func (User) Edges() []ent.Edge {
 		edge.To("fsevents", FsEvent.Type),
 		edge.To("entities", Entity.Type),
 		edge.To("oauth_grants", OAuthGrant.Type),
+		edge.To("orders", Order.Type),
+		edge.To("storage_packs", StoragePack.Type),
+		edge.To("third_party_auths", ThirdPartyAuth.Type),
+		edge.To("audit_events", AuditEvent.Type),
 	}
 }
 

@@ -11,15 +11,19 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/cloudreve/Cloudreve/v4/ent/auditevent"
 	"github.com/cloudreve/Cloudreve/v4/ent/davaccount"
 	"github.com/cloudreve/Cloudreve/v4/ent/entity"
 	"github.com/cloudreve/Cloudreve/v4/ent/file"
 	"github.com/cloudreve/Cloudreve/v4/ent/fsevent"
 	"github.com/cloudreve/Cloudreve/v4/ent/group"
 	"github.com/cloudreve/Cloudreve/v4/ent/oauthgrant"
+	"github.com/cloudreve/Cloudreve/v4/ent/order"
 	"github.com/cloudreve/Cloudreve/v4/ent/passkey"
 	"github.com/cloudreve/Cloudreve/v4/ent/share"
+	"github.com/cloudreve/Cloudreve/v4/ent/storagepack"
 	"github.com/cloudreve/Cloudreve/v4/ent/task"
+	"github.com/cloudreve/Cloudreve/v4/ent/thirdpartyauth"
 	"github.com/cloudreve/Cloudreve/v4/ent/user"
 	"github.com/cloudreve/Cloudreve/v4/inventory/types"
 )
@@ -114,6 +118,20 @@ func (uc *UserCreate) SetNillableStatus(u *user.Status) *UserCreate {
 	return uc
 }
 
+// SetRole sets the "role" field.
+func (uc *UserCreate) SetRole(u user.Role) *UserCreate {
+	uc.mutation.SetRole(u)
+	return uc
+}
+
+// SetNillableRole sets the "role" field if the given value is not nil.
+func (uc *UserCreate) SetNillableRole(u *user.Role) *UserCreate {
+	if u != nil {
+		uc.SetRole(*u)
+	}
+	return uc
+}
+
 // SetStorage sets the "storage" field.
 func (uc *UserCreate) SetStorage(i int64) *UserCreate {
 	uc.mutation.SetStorage(i)
@@ -124,6 +142,48 @@ func (uc *UserCreate) SetStorage(i int64) *UserCreate {
 func (uc *UserCreate) SetNillableStorage(i *int64) *UserCreate {
 	if i != nil {
 		uc.SetStorage(*i)
+	}
+	return uc
+}
+
+// SetScore sets the "score" field.
+func (uc *UserCreate) SetScore(i int) *UserCreate {
+	uc.mutation.SetScore(i)
+	return uc
+}
+
+// SetNillableScore sets the "score" field if the given value is not nil.
+func (uc *UserCreate) SetNillableScore(i *int) *UserCreate {
+	if i != nil {
+		uc.SetScore(*i)
+	}
+	return uc
+}
+
+// SetGroupExpires sets the "group_expires" field.
+func (uc *UserCreate) SetGroupExpires(t time.Time) *UserCreate {
+	uc.mutation.SetGroupExpires(t)
+	return uc
+}
+
+// SetNillableGroupExpires sets the "group_expires" field if the given value is not nil.
+func (uc *UserCreate) SetNillableGroupExpires(t *time.Time) *UserCreate {
+	if t != nil {
+		uc.SetGroupExpires(*t)
+	}
+	return uc
+}
+
+// SetPreviousGroupID sets the "previous_group_id" field.
+func (uc *UserCreate) SetPreviousGroupID(i int) *UserCreate {
+	uc.mutation.SetPreviousGroupID(i)
+	return uc
+}
+
+// SetNillablePreviousGroupID sets the "previous_group_id" field if the given value is not nil.
+func (uc *UserCreate) SetNillablePreviousGroupID(i *int) *UserCreate {
+	if i != nil {
+		uc.SetPreviousGroupID(*i)
 	}
 	return uc
 }
@@ -299,6 +359,66 @@ func (uc *UserCreate) AddOauthGrants(o ...*OAuthGrant) *UserCreate {
 	return uc.AddOauthGrantIDs(ids...)
 }
 
+// AddOrderIDs adds the "orders" edge to the Order entity by IDs.
+func (uc *UserCreate) AddOrderIDs(ids ...int) *UserCreate {
+	uc.mutation.AddOrderIDs(ids...)
+	return uc
+}
+
+// AddOrders adds the "orders" edges to the Order entity.
+func (uc *UserCreate) AddOrders(o ...*Order) *UserCreate {
+	ids := make([]int, len(o))
+	for i := range o {
+		ids[i] = o[i].ID
+	}
+	return uc.AddOrderIDs(ids...)
+}
+
+// AddStoragePackIDs adds the "storage_packs" edge to the StoragePack entity by IDs.
+func (uc *UserCreate) AddStoragePackIDs(ids ...int) *UserCreate {
+	uc.mutation.AddStoragePackIDs(ids...)
+	return uc
+}
+
+// AddStoragePacks adds the "storage_packs" edges to the StoragePack entity.
+func (uc *UserCreate) AddStoragePacks(s ...*StoragePack) *UserCreate {
+	ids := make([]int, len(s))
+	for i := range s {
+		ids[i] = s[i].ID
+	}
+	return uc.AddStoragePackIDs(ids...)
+}
+
+// AddThirdPartyAuthIDs adds the "third_party_auths" edge to the ThirdPartyAuth entity by IDs.
+func (uc *UserCreate) AddThirdPartyAuthIDs(ids ...int) *UserCreate {
+	uc.mutation.AddThirdPartyAuthIDs(ids...)
+	return uc
+}
+
+// AddThirdPartyAuths adds the "third_party_auths" edges to the ThirdPartyAuth entity.
+func (uc *UserCreate) AddThirdPartyAuths(t ...*ThirdPartyAuth) *UserCreate {
+	ids := make([]int, len(t))
+	for i := range t {
+		ids[i] = t[i].ID
+	}
+	return uc.AddThirdPartyAuthIDs(ids...)
+}
+
+// AddAuditEventIDs adds the "audit_events" edge to the AuditEvent entity by IDs.
+func (uc *UserCreate) AddAuditEventIDs(ids ...int) *UserCreate {
+	uc.mutation.AddAuditEventIDs(ids...)
+	return uc
+}
+
+// AddAuditEvents adds the "audit_events" edges to the AuditEvent entity.
+func (uc *UserCreate) AddAuditEvents(a ...*AuditEvent) *UserCreate {
+	ids := make([]int, len(a))
+	for i := range a {
+		ids[i] = a[i].ID
+	}
+	return uc.AddAuditEventIDs(ids...)
+}
+
 // Mutation returns the UserMutation object of the builder.
 func (uc *UserCreate) Mutation() *UserMutation {
 	return uc.mutation
@@ -354,9 +474,17 @@ func (uc *UserCreate) defaults() error {
 		v := user.DefaultStatus
 		uc.mutation.SetStatus(v)
 	}
+	if _, ok := uc.mutation.Role(); !ok {
+		v := user.DefaultRole
+		uc.mutation.SetRole(v)
+	}
 	if _, ok := uc.mutation.Storage(); !ok {
 		v := user.DefaultStorage
 		uc.mutation.SetStorage(v)
+	}
+	if _, ok := uc.mutation.Score(); !ok {
+		v := user.DefaultScore
+		uc.mutation.SetScore(v)
 	}
 	if _, ok := uc.mutation.Settings(); !ok {
 		v := user.DefaultSettings
@@ -397,8 +525,19 @@ func (uc *UserCreate) check() error {
 			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "User.status": %w`, err)}
 		}
 	}
+	if _, ok := uc.mutation.Role(); !ok {
+		return &ValidationError{Name: "role", err: errors.New(`ent: missing required field "User.role"`)}
+	}
+	if v, ok := uc.mutation.Role(); ok {
+		if err := user.RoleValidator(v); err != nil {
+			return &ValidationError{Name: "role", err: fmt.Errorf(`ent: validator failed for field "User.role": %w`, err)}
+		}
+	}
 	if _, ok := uc.mutation.Storage(); !ok {
 		return &ValidationError{Name: "storage", err: errors.New(`ent: missing required field "User.storage"`)}
+	}
+	if _, ok := uc.mutation.Score(); !ok {
+		return &ValidationError{Name: "score", err: errors.New(`ent: missing required field "User.score"`)}
 	}
 	if _, ok := uc.mutation.GroupUsers(); !ok {
 		return &ValidationError{Name: "group_users", err: errors.New(`ent: missing required field "User.group_users"`)}
@@ -468,9 +607,25 @@ func (uc *UserCreate) createSpec() (*User, *sqlgraph.CreateSpec) {
 		_spec.SetField(user.FieldStatus, field.TypeEnum, value)
 		_node.Status = value
 	}
+	if value, ok := uc.mutation.Role(); ok {
+		_spec.SetField(user.FieldRole, field.TypeEnum, value)
+		_node.Role = value
+	}
 	if value, ok := uc.mutation.Storage(); ok {
 		_spec.SetField(user.FieldStorage, field.TypeInt64, value)
 		_node.Storage = value
+	}
+	if value, ok := uc.mutation.Score(); ok {
+		_spec.SetField(user.FieldScore, field.TypeInt, value)
+		_node.Score = value
+	}
+	if value, ok := uc.mutation.GroupExpires(); ok {
+		_spec.SetField(user.FieldGroupExpires, field.TypeTime, value)
+		_node.GroupExpires = &value
+	}
+	if value, ok := uc.mutation.PreviousGroupID(); ok {
+		_spec.SetField(user.FieldPreviousGroupID, field.TypeInt, value)
+		_node.PreviousGroupID = &value
 	}
 	if value, ok := uc.mutation.TwoFactorSecret(); ok {
 		_spec.SetField(user.FieldTwoFactorSecret, field.TypeString, value)
@@ -629,6 +784,70 @@ func (uc *UserCreate) createSpec() (*User, *sqlgraph.CreateSpec) {
 		}
 		_spec.Edges = append(_spec.Edges, edge)
 	}
+	if nodes := uc.mutation.OrdersIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.OrdersTable,
+			Columns: []string{user.OrdersColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(order.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := uc.mutation.StoragePacksIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.StoragePacksTable,
+			Columns: []string{user.StoragePacksColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(storagepack.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := uc.mutation.ThirdPartyAuthsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.ThirdPartyAuthsTable,
+			Columns: []string{user.ThirdPartyAuthsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(thirdpartyauth.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := uc.mutation.AuditEventsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.AuditEventsTable,
+			Columns: []string{user.AuditEventsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(auditevent.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
 	return _node, _spec
 }
 
@@ -765,6 +984,18 @@ func (u *UserUpsert) UpdateStatus() *UserUpsert {
 	return u
 }
 
+// SetRole sets the "role" field.
+func (u *UserUpsert) SetRole(v user.Role) *UserUpsert {
+	u.Set(user.FieldRole, v)
+	return u
+}
+
+// UpdateRole sets the "role" field to the value that was provided on create.
+func (u *UserUpsert) UpdateRole() *UserUpsert {
+	u.SetExcluded(user.FieldRole)
+	return u
+}
+
 // SetStorage sets the "storage" field.
 func (u *UserUpsert) SetStorage(v int64) *UserUpsert {
 	u.Set(user.FieldStorage, v)
@@ -780,6 +1011,66 @@ func (u *UserUpsert) UpdateStorage() *UserUpsert {
 // AddStorage adds v to the "storage" field.
 func (u *UserUpsert) AddStorage(v int64) *UserUpsert {
 	u.Add(user.FieldStorage, v)
+	return u
+}
+
+// SetScore sets the "score" field.
+func (u *UserUpsert) SetScore(v int) *UserUpsert {
+	u.Set(user.FieldScore, v)
+	return u
+}
+
+// UpdateScore sets the "score" field to the value that was provided on create.
+func (u *UserUpsert) UpdateScore() *UserUpsert {
+	u.SetExcluded(user.FieldScore)
+	return u
+}
+
+// AddScore adds v to the "score" field.
+func (u *UserUpsert) AddScore(v int) *UserUpsert {
+	u.Add(user.FieldScore, v)
+	return u
+}
+
+// SetGroupExpires sets the "group_expires" field.
+func (u *UserUpsert) SetGroupExpires(v time.Time) *UserUpsert {
+	u.Set(user.FieldGroupExpires, v)
+	return u
+}
+
+// UpdateGroupExpires sets the "group_expires" field to the value that was provided on create.
+func (u *UserUpsert) UpdateGroupExpires() *UserUpsert {
+	u.SetExcluded(user.FieldGroupExpires)
+	return u
+}
+
+// ClearGroupExpires clears the value of the "group_expires" field.
+func (u *UserUpsert) ClearGroupExpires() *UserUpsert {
+	u.SetNull(user.FieldGroupExpires)
+	return u
+}
+
+// SetPreviousGroupID sets the "previous_group_id" field.
+func (u *UserUpsert) SetPreviousGroupID(v int) *UserUpsert {
+	u.Set(user.FieldPreviousGroupID, v)
+	return u
+}
+
+// UpdatePreviousGroupID sets the "previous_group_id" field to the value that was provided on create.
+func (u *UserUpsert) UpdatePreviousGroupID() *UserUpsert {
+	u.SetExcluded(user.FieldPreviousGroupID)
+	return u
+}
+
+// AddPreviousGroupID adds v to the "previous_group_id" field.
+func (u *UserUpsert) AddPreviousGroupID(v int) *UserUpsert {
+	u.Add(user.FieldPreviousGroupID, v)
+	return u
+}
+
+// ClearPreviousGroupID clears the value of the "previous_group_id" field.
+func (u *UserUpsert) ClearPreviousGroupID() *UserUpsert {
+	u.SetNull(user.FieldPreviousGroupID)
 	return u
 }
 
@@ -992,6 +1283,20 @@ func (u *UserUpsertOne) UpdateStatus() *UserUpsertOne {
 	})
 }
 
+// SetRole sets the "role" field.
+func (u *UserUpsertOne) SetRole(v user.Role) *UserUpsertOne {
+	return u.Update(func(s *UserUpsert) {
+		s.SetRole(v)
+	})
+}
+
+// UpdateRole sets the "role" field to the value that was provided on create.
+func (u *UserUpsertOne) UpdateRole() *UserUpsertOne {
+	return u.Update(func(s *UserUpsert) {
+		s.UpdateRole()
+	})
+}
+
 // SetStorage sets the "storage" field.
 func (u *UserUpsertOne) SetStorage(v int64) *UserUpsertOne {
 	return u.Update(func(s *UserUpsert) {
@@ -1010,6 +1315,76 @@ func (u *UserUpsertOne) AddStorage(v int64) *UserUpsertOne {
 func (u *UserUpsertOne) UpdateStorage() *UserUpsertOne {
 	return u.Update(func(s *UserUpsert) {
 		s.UpdateStorage()
+	})
+}
+
+// SetScore sets the "score" field.
+func (u *UserUpsertOne) SetScore(v int) *UserUpsertOne {
+	return u.Update(func(s *UserUpsert) {
+		s.SetScore(v)
+	})
+}
+
+// AddScore adds v to the "score" field.
+func (u *UserUpsertOne) AddScore(v int) *UserUpsertOne {
+	return u.Update(func(s *UserUpsert) {
+		s.AddScore(v)
+	})
+}
+
+// UpdateScore sets the "score" field to the value that was provided on create.
+func (u *UserUpsertOne) UpdateScore() *UserUpsertOne {
+	return u.Update(func(s *UserUpsert) {
+		s.UpdateScore()
+	})
+}
+
+// SetGroupExpires sets the "group_expires" field.
+func (u *UserUpsertOne) SetGroupExpires(v time.Time) *UserUpsertOne {
+	return u.Update(func(s *UserUpsert) {
+		s.SetGroupExpires(v)
+	})
+}
+
+// UpdateGroupExpires sets the "group_expires" field to the value that was provided on create.
+func (u *UserUpsertOne) UpdateGroupExpires() *UserUpsertOne {
+	return u.Update(func(s *UserUpsert) {
+		s.UpdateGroupExpires()
+	})
+}
+
+// ClearGroupExpires clears the value of the "group_expires" field.
+func (u *UserUpsertOne) ClearGroupExpires() *UserUpsertOne {
+	return u.Update(func(s *UserUpsert) {
+		s.ClearGroupExpires()
+	})
+}
+
+// SetPreviousGroupID sets the "previous_group_id" field.
+func (u *UserUpsertOne) SetPreviousGroupID(v int) *UserUpsertOne {
+	return u.Update(func(s *UserUpsert) {
+		s.SetPreviousGroupID(v)
+	})
+}
+
+// AddPreviousGroupID adds v to the "previous_group_id" field.
+func (u *UserUpsertOne) AddPreviousGroupID(v int) *UserUpsertOne {
+	return u.Update(func(s *UserUpsert) {
+		s.AddPreviousGroupID(v)
+	})
+}
+
+// UpdatePreviousGroupID sets the "previous_group_id" field to the value that was provided on create.
+func (u *UserUpsertOne) UpdatePreviousGroupID() *UserUpsertOne {
+	return u.Update(func(s *UserUpsert) {
+		s.UpdatePreviousGroupID()
+	})
+}
+
+// ClearPreviousGroupID clears the value of the "previous_group_id" field.
+func (u *UserUpsertOne) ClearPreviousGroupID() *UserUpsertOne {
+	return u.Update(func(s *UserUpsert) {
+		s.ClearPreviousGroupID()
 	})
 }
 
@@ -1404,6 +1779,20 @@ func (u *UserUpsertBulk) UpdateStatus() *UserUpsertBulk {
 	})
 }
 
+// SetRole sets the "role" field.
+func (u *UserUpsertBulk) SetRole(v user.Role) *UserUpsertBulk {
+	return u.Update(func(s *UserUpsert) {
+		s.SetRole(v)
+	})
+}
+
+// UpdateRole sets the "role" field to the value that was provided on create.
+func (u *UserUpsertBulk) UpdateRole() *UserUpsertBulk {
+	return u.Update(func(s *UserUpsert) {
+		s.UpdateRole()
+	})
+}
+
 // SetStorage sets the "storage" field.
 func (u *UserUpsertBulk) SetStorage(v int64) *UserUpsertBulk {
 	return u.Update(func(s *UserUpsert) {
@@ -1422,6 +1811,76 @@ func (u *UserUpsertBulk) AddStorage(v int64) *UserUpsertBulk {
 func (u *UserUpsertBulk) UpdateStorage() *UserUpsertBulk {
 	return u.Update(func(s *UserUpsert) {
 		s.UpdateStorage()
+	})
+}
+
+// SetScore sets the "score" field.
+func (u *UserUpsertBulk) SetScore(v int) *UserUpsertBulk {
+	return u.Update(func(s *UserUpsert) {
+		s.SetScore(v)
+	})
+}
+
+// AddScore adds v to the "score" field.
+func (u *UserUpsertBulk) AddScore(v int) *UserUpsertBulk {
+	return u.Update(func(s *UserUpsert) {
+		s.AddScore(v)
+	})
+}
+
+// UpdateScore sets the "score" field to the value that was provided on create.
+func (u *UserUpsertBulk) UpdateScore() *UserUpsertBulk {
+	return u.Update(func(s *UserUpsert) {
+		s.UpdateScore()
+	})
+}
+
+// SetGroupExpires sets the "group_expires" field.
+func (u *UserUpsertBulk) SetGroupExpires(v time.Time) *UserUpsertBulk {
+	return u.Update(func(s *UserUpsert) {
+		s.SetGroupExpires(v)
+	})
+}
+
+// UpdateGroupExpires sets the "group_expires" field to the value that was provided on create.
+func (u *UserUpsertBulk) UpdateGroupExpires() *UserUpsertBulk {
+	return u.Update(func(s *UserUpsert) {
+		s.UpdateGroupExpires()
+	})
+}
+
+// ClearGroupExpires clears the value of the "group_expires" field.
+func (u *UserUpsertBulk) ClearGroupExpires() *UserUpsertBulk {
+	return u.Update(func(s *UserUpsert) {
+		s.ClearGroupExpires()
+	})
+}
+
+// SetPreviousGroupID sets the "previous_group_id" field.
+func (u *UserUpsertBulk) SetPreviousGroupID(v int) *UserUpsertBulk {
+	return u.Update(func(s *UserUpsert) {
+		s.SetPreviousGroupID(v)
+	})
+}
+
+// AddPreviousGroupID adds v to the "previous_group_id" field.
+func (u *UserUpsertBulk) AddPreviousGroupID(v int) *UserUpsertBulk {
+	return u.Update(func(s *UserUpsert) {
+		s.AddPreviousGroupID(v)
+	})
+}
+
+// UpdatePreviousGroupID sets the "previous_group_id" field to the value that was provided on create.
+func (u *UserUpsertBulk) UpdatePreviousGroupID() *UserUpsertBulk {
+	return u.Update(func(s *UserUpsert) {
+		s.UpdatePreviousGroupID()
+	})
+}
+
+// ClearPreviousGroupID clears the value of the "previous_group_id" field.
+func (u *UserUpsertBulk) ClearPreviousGroupID() *UserUpsertBulk {
+	return u.Update(func(s *UserUpsert) {
+		s.ClearPreviousGroupID()
 	})
 }
 

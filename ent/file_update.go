@@ -15,6 +15,7 @@ import (
 	"github.com/cloudreve/Cloudreve/v4/ent/entity"
 	"github.com/cloudreve/Cloudreve/v4/ent/file"
 	"github.com/cloudreve/Cloudreve/v4/ent/metadata"
+	"github.com/cloudreve/Cloudreve/v4/ent/portalitem"
 	"github.com/cloudreve/Cloudreve/v4/ent/predicate"
 	"github.com/cloudreve/Cloudreve/v4/ent/share"
 	"github.com/cloudreve/Cloudreve/v4/ent/storagepolicy"
@@ -330,6 +331,21 @@ func (fu *FileUpdate) AddDirectLinks(d ...*DirectLink) *FileUpdate {
 	return fu.AddDirectLinkIDs(ids...)
 }
 
+// AddPortalItemIDs adds the "portal_items" edge to the PortalItem entity by IDs.
+func (fu *FileUpdate) AddPortalItemIDs(ids ...int) *FileUpdate {
+	fu.mutation.AddPortalItemIDs(ids...)
+	return fu
+}
+
+// AddPortalItems adds the "portal_items" edges to the PortalItem entity.
+func (fu *FileUpdate) AddPortalItems(p ...*PortalItem) *FileUpdate {
+	ids := make([]int, len(p))
+	for i := range p {
+		ids[i] = p[i].ID
+	}
+	return fu.AddPortalItemIDs(ids...)
+}
+
 // Mutation returns the FileMutation object of the builder.
 func (fu *FileUpdate) Mutation() *FileMutation {
 	return fu.mutation
@@ -456,6 +472,27 @@ func (fu *FileUpdate) RemoveDirectLinks(d ...*DirectLink) *FileUpdate {
 		ids[i] = d[i].ID
 	}
 	return fu.RemoveDirectLinkIDs(ids...)
+}
+
+// ClearPortalItems clears all "portal_items" edges to the PortalItem entity.
+func (fu *FileUpdate) ClearPortalItems() *FileUpdate {
+	fu.mutation.ClearPortalItems()
+	return fu
+}
+
+// RemovePortalItemIDs removes the "portal_items" edge to PortalItem entities by IDs.
+func (fu *FileUpdate) RemovePortalItemIDs(ids ...int) *FileUpdate {
+	fu.mutation.RemovePortalItemIDs(ids...)
+	return fu
+}
+
+// RemovePortalItems removes "portal_items" edges to PortalItem entities.
+func (fu *FileUpdate) RemovePortalItems(p ...*PortalItem) *FileUpdate {
+	ids := make([]int, len(p))
+	for i := range p {
+		ids[i] = p[i].ID
+	}
+	return fu.RemovePortalItemIDs(ids...)
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -853,6 +890,51 @@ func (fu *FileUpdate) sqlSave(ctx context.Context) (n int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if fu.mutation.PortalItemsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   file.PortalItemsTable,
+			Columns: []string{file.PortalItemsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(portalitem.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := fu.mutation.RemovedPortalItemsIDs(); len(nodes) > 0 && !fu.mutation.PortalItemsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   file.PortalItemsTable,
+			Columns: []string{file.PortalItemsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(portalitem.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := fu.mutation.PortalItemsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   file.PortalItemsTable,
+			Columns: []string{file.PortalItemsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(portalitem.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	if n, err = sqlgraph.UpdateNodes(ctx, fu.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
 			err = &NotFoundError{file.Label}
@@ -1168,6 +1250,21 @@ func (fuo *FileUpdateOne) AddDirectLinks(d ...*DirectLink) *FileUpdateOne {
 	return fuo.AddDirectLinkIDs(ids...)
 }
 
+// AddPortalItemIDs adds the "portal_items" edge to the PortalItem entity by IDs.
+func (fuo *FileUpdateOne) AddPortalItemIDs(ids ...int) *FileUpdateOne {
+	fuo.mutation.AddPortalItemIDs(ids...)
+	return fuo
+}
+
+// AddPortalItems adds the "portal_items" edges to the PortalItem entity.
+func (fuo *FileUpdateOne) AddPortalItems(p ...*PortalItem) *FileUpdateOne {
+	ids := make([]int, len(p))
+	for i := range p {
+		ids[i] = p[i].ID
+	}
+	return fuo.AddPortalItemIDs(ids...)
+}
+
 // Mutation returns the FileMutation object of the builder.
 func (fuo *FileUpdateOne) Mutation() *FileMutation {
 	return fuo.mutation
@@ -1294,6 +1391,27 @@ func (fuo *FileUpdateOne) RemoveDirectLinks(d ...*DirectLink) *FileUpdateOne {
 		ids[i] = d[i].ID
 	}
 	return fuo.RemoveDirectLinkIDs(ids...)
+}
+
+// ClearPortalItems clears all "portal_items" edges to the PortalItem entity.
+func (fuo *FileUpdateOne) ClearPortalItems() *FileUpdateOne {
+	fuo.mutation.ClearPortalItems()
+	return fuo
+}
+
+// RemovePortalItemIDs removes the "portal_items" edge to PortalItem entities by IDs.
+func (fuo *FileUpdateOne) RemovePortalItemIDs(ids ...int) *FileUpdateOne {
+	fuo.mutation.RemovePortalItemIDs(ids...)
+	return fuo
+}
+
+// RemovePortalItems removes "portal_items" edges to PortalItem entities.
+func (fuo *FileUpdateOne) RemovePortalItems(p ...*PortalItem) *FileUpdateOne {
+	ids := make([]int, len(p))
+	for i := range p {
+		ids[i] = p[i].ID
+	}
+	return fuo.RemovePortalItemIDs(ids...)
 }
 
 // Where appends a list predicates to the FileUpdate builder.
@@ -1714,6 +1832,51 @@ func (fuo *FileUpdateOne) sqlSave(ctx context.Context) (_node *File, err error) 
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(directlink.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if fuo.mutation.PortalItemsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   file.PortalItemsTable,
+			Columns: []string{file.PortalItemsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(portalitem.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := fuo.mutation.RemovedPortalItemsIDs(); len(nodes) > 0 && !fuo.mutation.PortalItemsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   file.PortalItemsTable,
+			Columns: []string{file.PortalItemsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(portalitem.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := fuo.mutation.PortalItemsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   file.PortalItemsTable,
+			Columns: []string{file.PortalItemsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(portalitem.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {

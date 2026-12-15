@@ -706,6 +706,20 @@ var DefaultSettings = map[string]string{
 	"fts_chunk_size":                             "2000",
 	"viewer_default_apps":                        "{}",
 	"expose_user_email":                          "1",
+	"vas_enabled":                                "0",
+	"score_price":                                "1",
+	"share_score_rate":                           "80",
+	"ban_buffer_period":                          "864000",
+	"cron_notify_user":                           "@every 1h",
+	"payment":                                    `{"currency":"CNY","currency_symbol":"¥","currency_unit":100,"providers":[]}`,
+	"storage_products":                           "[]",
+	"group_sell_data":                            "[]",
+	"audit_log_events":                           "[]",
+	"audit_log_retention_days":                   "90",
+	"oidc_enabled":                               "0",
+	"oidc_config":                                `{"display_name":"OIDC","direct_sign_in":false,"auto_register":true,"scopes":"openid profile email"}`,
+	"mail_receipt_template":                      `[{"language":"default","title":"Payment Receipt - {{ .SiteBasic.Name }}","body":"<p>Hi {{ .User.Nick }},</p><p>Thank you for your purchase of <b>{{ .Order.Name }}</b> (Order #{{ .Order.OrderNo }}).</p>"}]`,
+	"mail_exceed_quota_template":                 `[{"language":"default","title":"Storage Quota Exceeded - {{ .SiteBasic.Name }}","body":"<p>Hi {{ .User.Nick }},</p><p>Your storage usage ({{ .User.Storage }} bytes) has exceeded your quota. Please free up space or upgrade your storage plan.</p>"}]`,
 }
 
 var RedactedSettings = map[string]struct{}{

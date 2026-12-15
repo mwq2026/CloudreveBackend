@@ -15,6 +15,7 @@ import (
 	"github.com/cloudreve/Cloudreve/v4/ent/entity"
 	"github.com/cloudreve/Cloudreve/v4/ent/file"
 	"github.com/cloudreve/Cloudreve/v4/ent/metadata"
+	"github.com/cloudreve/Cloudreve/v4/ent/portalitem"
 	"github.com/cloudreve/Cloudreve/v4/ent/predicate"
 	"github.com/cloudreve/Cloudreve/v4/ent/share"
 	"github.com/cloudreve/Cloudreve/v4/ent/storagepolicy"
@@ -36,6 +37,7 @@ type FileQuery struct {
 	withEntities        *EntityQuery
 	withShares          *ShareQuery
 	withDirectLinks     *DirectLinkQuery
+	withPortalItems     *PortalItemQuery
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
 	path func(context.Context) (*sql.Selector, error)
@@ -248,6 +250,28 @@ func (fq *FileQuery) QueryDirectLinks() *DirectLinkQuery {
 	return query
 }
 
+// QueryPortalItems chains the current query on the "portal_items" edge.
+func (fq *FileQuery) QueryPortalItems() *PortalItemQuery {
+	query := (&PortalItemClient{config: fq.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := fq.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := fq.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(file.Table, file.FieldID, selector),
+			sqlgraph.To(portalitem.Table, portalitem.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, file.PortalItemsTable, file.PortalItemsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(fq.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
 // First returns the first File entity from the query.
 // Returns a *NotFoundError when no File was found.
 func (fq *FileQuery) First(ctx context.Context) (*File, error) {
@@ -448,6 +472,7 @@ func (fq *FileQuery) Clone() *FileQuery {
 		withEntities:        fq.withEntities.Clone(),
 		withShares:          fq.withShares.Clone(),
 		withDirectLinks:     fq.withDirectLinks.Clone(),
+		withPortalItems:     fq.withPortalItems.Clone(),
 		// clone intermediate query.
 		sql:  fq.sql.Clone(),
 		path: fq.path,
@@ -542,6 +567,17 @@ func (fq *FileQuery) WithDirectLinks(opts ...func(*DirectLinkQuery)) *FileQuery 
 	return fq
 }
 
+// WithPortalItems tells the query-builder to eager-load the nodes that are connected to
+// the "portal_items" edge. The optional arguments are used to configure the query builder of the edge.
+func (fq *FileQuery) WithPortalItems(opts ...func(*PortalItemQuery)) *FileQuery {
+	query := (&PortalItemClient{config: fq.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	fq.withPortalItems = query
+	return fq
+}
+
 // GroupBy is used to group vertices by one or more fields/columns.
 // It is often used with aggregate functions, like: count, max, mean, min, sum.
 //
@@ -620,7 +656,7 @@ func (fq *FileQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*File, e
 	var (
 		nodes       = []*File{}
 		_spec       = fq.querySpec()
-		loadedTypes = [8]bool{
+		loadedTypes = [9]bool{
 			fq.withOwner != nil,
 			fq.withStoragePolicies != nil,
 			fq.withParent != nil,
@@ -629,6 +665,7 @@ func (fq *FileQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*File, e
 			fq.withEntities != nil,
 			fq.withShares != nil,
 			fq.withDirectLinks != nil,
+			fq.withPortalItems != nil,
 		}
 	)
 	_spec.ScanValues = func(columns []string) ([]any, error) {
@@ -699,6 +736,13 @@ func (fq *FileQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*File, e
 		if err := fq.loadDirectLinks(ctx, query, nodes,
 			func(n *File) { n.Edges.DirectLinks = []*DirectLink{} },
 			func(n *File, e *DirectLink) { n.Edges.DirectLinks = append(n.Edges.DirectLinks, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := fq.withPortalItems; query != nil {
+		if err := fq.loadPortalItems(ctx, query, nodes,
+			func(n *File) { n.Edges.PortalItems = []*PortalItem{} },
+			func(n *File, e *PortalItem) { n.Edges.PortalItems = append(n.Edges.PortalItems, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -959,6 +1003,36 @@ func (fq *FileQuery) loadDirectLinks(ctx context.Context, query *DirectLinkQuery
 	}
 	query.Where(predicate.DirectLink(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(file.DirectLinksColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.FileID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "file_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (fq *FileQuery) loadPortalItems(ctx context.Context, query *PortalItemQuery, nodes []*File, init func(*File), assign func(*File, *PortalItem)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int]*File)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(portalitem.FieldFileID)
+	}
+	query.Where(predicate.PortalItem(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(file.PortalItemsColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {

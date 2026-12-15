@@ -552,6 +552,7 @@ func initMasterRouter(dep dependency.Dep) *gin.Engine {
 
 		// Workflows
 		wf := v4.Group("workflow")
+		wf.Use(middleware.DisallowPreviewViewer())
 		wf.Use(middleware.LoginRequired())
 		wf.Use(middleware.RequiredScopes(types.ScopeWorkflowRead))
 		{
@@ -603,6 +604,7 @@ func initMasterRouter(dep dependency.Dep) *gin.Engine {
 
 		// 文件
 		file := v4.Group("file")
+		file.Use(middleware.DisallowPreviewViewer())
 		file.Use(middleware.RequiredScopes(types.ScopeFilesRead))
 		{
 			// List files
@@ -815,6 +817,7 @@ func initMasterRouter(dep dependency.Dep) *gin.Engine {
 
 		// 分享相关
 		share := v4.Group("share")
+		share.Use(middleware.DisallowPreviewViewer())
 		share.Use(middleware.RequiredScopes(types.ScopeSharesRead))
 		{
 			// Create share link
@@ -877,6 +880,43 @@ func initMasterRouter(dep dependency.Dep) *gin.Engine {
 			admin := auth.Group("admin", middleware.IsAdmin())
 			admin.Use(middleware.RequiredScopes(types.ScopeAdminRead))
 			{
+				payment := admin.Group("payment")
+				{
+					payment.POST("list", controllers.AdminListOrders)
+					payment.POST(":id/fulfill", middleware.RequiredScopes(types.ScopeAdminWrite), controllers.AdminFulfillOrder)
+					payment.DELETE("batch", middleware.RequiredScopes(types.ScopeAdminWrite), controllers.AdminDeleteOrders)
+				}
+				giftcode := admin.Group("giftcode")
+				{
+					giftcode.POST("list", controllers.AdminListGiftCodes)
+					giftcode.POST("", middleware.RequiredScopes(types.ScopeAdminWrite), controllers.AdminCreateGiftCodes)
+					giftcode.DELETE("batch", middleware.RequiredScopes(types.ScopeAdminWrite), controllers.AdminDeleteGiftCodes)
+				}
+				event := admin.Group("event")
+				{
+					event.POST("list", controllers.AdminListAuditEvents)
+					event.DELETE("batch", middleware.RequiredScopes(types.ScopeAdminWrite), controllers.AdminDeleteAuditEvents)
+				}
+				portalAdmin := admin.Group("portal")
+				{
+					portalAdmin.GET("groups", middleware.RequiredScopes(types.ScopeAdminRead), controllers.AdminPortalListGroups)
+					portalAdmin.POST("groups", middleware.RequiredScopes(types.ScopeAdminWrite), controllers.AdminPortalCreateGroup)
+					portalAdmin.PATCH("groups/:id", middleware.RequiredScopes(types.ScopeAdminWrite), controllers.AdminPortalUpdateGroup)
+					portalAdmin.DELETE("groups/:id", middleware.RequiredScopes(types.ScopeAdminWrite), controllers.AdminPortalDeleteGroup)
+					portalAdmin.POST("groups/:id/items", middleware.RequiredScopes(types.ScopeAdminWrite), controllers.AdminPortalAddItems)
+					portalAdmin.PATCH("items/:id", middleware.RequiredScopes(types.ScopeAdminWrite), controllers.AdminPortalUpdateItem)
+					portalAdmin.POST("groups/reorder", middleware.RequiredScopes(types.ScopeAdminWrite), controllers.AdminPortalReorderGroups)
+					portalAdmin.POST("groups/:id/items/reorder", middleware.RequiredScopes(types.ScopeAdminWrite), controllers.AdminPortalReorderItems)
+					portalAdmin.POST("items/batch", middleware.RequiredScopes(types.ScopeAdminWrite), controllers.AdminPortalBatchItems)
+					portalAdmin.DELETE("items/:id", middleware.RequiredScopes(types.ScopeAdminWrite), controllers.AdminPortalDeleteItem)
+					portalAdmin.GET("files", middleware.RequiredScopes(types.ScopeAdminRead), controllers.AdminPortalSearchFiles)
+				}
+				abuse := admin.Group("abuse")
+				{
+					abuse.POST("list", controllers.AdminListAbuseReports)
+					abuse.PATCH(":id", middleware.RequiredScopes(types.ScopeAdminWrite), controllers.AdminUpdateAbuseReport)
+					abuse.DELETE("batch", middleware.RequiredScopes(types.ScopeAdminWrite), controllers.AdminDeleteAbuseReports)
+				}
 				admin.GET("summary",
 					controllers.FromQuery[adminsvc.SummaryService](adminsvc.SummaryParamCtx{}),
 					controllers.AdminSummary,
@@ -1295,6 +1335,7 @@ func initMasterRouter(dep dependency.Dep) *gin.Engine {
 
 			// WebDAV and devices
 			devices := auth.Group("devices")
+			devices.Use(middleware.DisallowPreviewViewer())
 			devices.Use(middleware.RequiredScopes(types.ScopeDavAccountRead))
 			{
 				dav := devices.Group("dav")
@@ -1339,6 +1380,46 @@ func initMasterRouter(dep dependency.Dep) *gin.Engine {
 
 		}
 
+	}
+
+	// Pro VAS, SSO & Abuse Report routes
+	{
+		vasPublic := v4.Group("vas")
+		{
+			vasPublic.GET("products", controllers.VASGetProducts)
+			vasPublic.GET("payment/callback/:provider/:orderNo", controllers.VASPaymentCallback)
+			vasPublic.POST("payment/callback/:provider/:orderNo", controllers.VASPaymentCallback)
+		}
+		vasAuth := v4.Group("vas", middleware.LoginRequired(), middleware.DisallowPreviewViewer())
+		{
+			vasAuth.GET("orders", controllers.VASListOrders)
+			vasAuth.GET("storage-packs", controllers.VASListStoragePacks)
+			vasAuth.POST("order", controllers.VASCreateOrder)
+			vasAuth.POST("redeem", controllers.VASRedeemGiftCode)
+		}
+		v4.POST("share/unlock/:id", middleware.LoginRequired(), controllers.VASUnlockShare)
+		v4.POST("site/abuse", controllers.SiteSubmitAbuseReport)
+		v4.POST("workflow/relocate", middleware.LoginRequired(), middleware.DisallowPreviewViewer(), controllers.ExplorerRelocatePolicy)
+		v4.PUT("file/permission", middleware.LoginRequired(), middleware.DisallowPreviewViewer(), controllers.ExplorerUpdateFilePermission)
+		v4.GET("user/policies", middleware.LoginRequired(), middleware.DisallowPreviewViewer(), controllers.ExplorerListAvailablePolicies)
+
+		sso := v4.Group("session/sso")
+		{
+			sso.GET("providers", controllers.SSOListProviders)
+			sso.POST("prepare/:provider", controllers.SSOPrepare)
+			sso.POST("callback/:provider", controllers.SSOCallback)
+		}
+		userSSO := v4.Group("user/sso", middleware.LoginRequired())
+		{
+			userSSO.GET("", controllers.UserListSSO)
+			userSSO.DELETE(":provider", controllers.UserUnbindSSO)
+		}
+		portalUser := v4.Group("portal", middleware.LoginRequired())
+		{
+			portalUser.GET("groups", controllers.PortalListGroups)
+			portalUser.GET("items/:id/content", controllers.PortalServeItemContent)
+			portalUser.HEAD("items/:id/content", controllers.PortalServeItemContent)
+		}
 	}
 
 	// 初始化WebDAV相关路由

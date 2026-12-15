@@ -197,6 +197,25 @@ func sanitizeGroupAllowedNodes(g *ent.Group) error {
 	return nil
 }
 
+func sanitizeGroupAvailablePolicies(g *ent.Group) error {
+	if g == nil || g.Settings == nil {
+		return nil
+	}
+	seen := make(map[int]struct{}, len(g.Settings.AvailablePolicies))
+	ids := make([]int, 0, len(g.Settings.AvailablePolicies))
+	for _, id := range g.Settings.AvailablePolicies {
+		if id <= 0 {
+			return serializer.NewError(serializer.CodeParamErr, "Invalid available storage policy ID", nil)
+		}
+		if _, ok := seen[id]; !ok {
+			seen[id] = struct{}{}
+			ids = append(ids, id)
+		}
+	}
+	g.Settings.AvailablePolicies = ids
+	return nil
+}
+
 func (s *UpsertGroupService) Update(c *gin.Context) (*GetGroupResponse, error) {
 	dep := dependency.FromContext(c)
 	groupClient := dep.GroupClient()
@@ -214,6 +233,9 @@ func (s *UpsertGroupService) Update(c *gin.Context) (*GetGroupResponse, error) {
 		return nil, err
 	}
 	if err := sanitizeGroupAllowedNodes(s.Group); err != nil {
+		return nil, err
+	}
+	if err := sanitizeGroupAvailablePolicies(s.Group); err != nil {
 		return nil, err
 	}
 
@@ -238,6 +260,9 @@ func (s *UpsertGroupService) Create(c *gin.Context) (*GetGroupResponse, error) {
 		return nil, err
 	}
 	if err := sanitizeGroupAllowedNodes(s.Group); err != nil {
+		return nil, err
+	}
+	if err := sanitizeGroupAvailablePolicies(s.Group); err != nil {
 		return nil, err
 	}
 

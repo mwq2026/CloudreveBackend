@@ -109,6 +109,7 @@ type User struct {
 	Email               string                         `json:"email,omitempty"`
 	Nickname            string                         `json:"nickname"`
 	Status              user.Status                    `json:"status,omitempty"`
+	Role                user.Role                      `json:"role,omitempty"`
 	Avatar              string                         `json:"avatar,omitempty"`
 	CreatedAt           time.Time                      `json:"created_at"`
 	PreferredTheme      string                         `json:"preferred_theme,omitempty"`
@@ -166,6 +167,7 @@ func BuildUser(user *ent.User, idEncoder hashid.Encoder) User {
 		Email:               user.Email,
 		Nickname:            user.Nick,
 		Status:              user.Status,
+		Role:                user.Role,
 		Avatar:              user.Avatar,
 		CreatedAt:           user.CreatedAt,
 		PreferredTheme:      user.Settings.PreferredTheme,

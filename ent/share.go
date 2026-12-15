@@ -33,6 +33,8 @@ type Share struct {
 	Views int `json:"views,omitempty"`
 	// Downloads holds the value of the "downloads" field.
 	Downloads int `json:"downloads,omitempty"`
+	// Price holds the value of the "price" field.
+	Price int `json:"price,omitempty"`
 	// Expires holds the value of the "expires" field.
 	Expires *time.Time `json:"expires,omitempty"`
 	// RemainDownloads holds the value of the "remain_downloads" field.
@@ -91,7 +93,7 @@ func (*Share) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case share.FieldProps:
 			values[i] = new([]byte)
-		case share.FieldID, share.FieldViews, share.FieldDownloads, share.FieldRemainDownloads:
+		case share.FieldID, share.FieldViews, share.FieldDownloads, share.FieldPrice, share.FieldRemainDownloads:
 			values[i] = new(sql.NullInt64)
 		case share.FieldPassword:
 			values[i] = new(sql.NullString)
@@ -158,6 +160,12 @@ func (s *Share) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field downloads", values[i])
 			} else if value.Valid {
 				s.Downloads = int(value.Int64)
+			}
+		case share.FieldPrice:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field price", values[i])
+			} else if value.Valid {
+				s.Price = int(value.Int64)
 			}
 		case share.FieldExpires:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -260,6 +268,9 @@ func (s *Share) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("downloads=")
 	builder.WriteString(fmt.Sprintf("%v", s.Downloads))
+	builder.WriteString(", ")
+	builder.WriteString("price=")
+	builder.WriteString(fmt.Sprintf("%v", s.Price))
 	builder.WriteString(", ")
 	if v := s.Expires; v != nil {
 		builder.WriteString("expires=")

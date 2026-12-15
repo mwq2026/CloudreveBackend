@@ -40,6 +40,7 @@ type (
 		RedirectedSource      bool                   `json:"redirected_source,omitempty"`
 		DefaultPinned         []int                  `json:"default_pinned,omitempty"`
 		AllowedNodes          []int                  `json:"allowed_nodes,omitempty"`
+		AvailablePolicies     []int                  `json:"available_policies,omitempty"`
 	}
 
 	// PolicySetting 非公有的存储策略属性
@@ -109,6 +110,10 @@ type (
 		ChunkConcurrency int `json:"chunk_concurrency,omitempty"`
 		// Whether to enable file encryption.
 		Encryption bool `json:"encryption,omitempty"`
+		// LoadBalancePolicies defines sub-policies and weights for load_balance storage policy.
+		LoadBalancePolicies []LoadBalancePolicy `json:"load_balance_policies,omitempty"`
+		// LoadBalanceStrategy defines selection strategy: weighted, round_robin, random.
+		LoadBalanceStrategy string `json:"load_balance_strategy,omitempty"`
 	}
 
 	FileType         int
@@ -199,8 +204,35 @@ type (
 
 	PolicyType string
 
+	LoadBalancePolicy struct {
+		PolicyID int `json:"policy_id"`
+		Weight   int `json:"weight,omitempty"`
+	}
+
+	FilePermissionSetting struct {
+		// UserPermissions maps user ID to encoded BooleanSet of FilePermission bits.
+		UserPermissions map[int]string `json:"user_permissions,omitempty"`
+		// GroupPermissions maps group ID to encoded BooleanSet of FilePermission bits.
+		GroupPermissions map[int]string `json:"group_permissions,omitempty"`
+		// AnonymousPermission is the encoded BooleanSet for anonymous/shared visitors.
+		AnonymousPermission string `json:"anonymous_permission,omitempty"`
+	}
+
 	FileProps struct {
-		View *ExplorerView `json:"view,omitempty"`
+		View        *ExplorerView          `json:"view,omitempty"`
+		Permissions *FilePermissionSetting `json:"permissions,omitempty"`
+	}
+
+	OrderProps struct {
+		PaymentURL    string `json:"payment_url,omitempty"`
+		QRCode        string `json:"qr_code,omitempty"`
+		TradeNo       string `json:"trade_no,omitempty"`
+		ShareID       int    `json:"share_id,omitempty"`
+		TargetGroupID int    `json:"target_group_id,omitempty"`
+		StorageSize   int64  `json:"storage_size,omitempty"`
+		DurationDays  int    `json:"duration_days,omitempty"`
+		Points        int    `json:"points,omitempty"`
+		Error         string `json:"error,omitempty"`
 	}
 
 	ExplorerView struct {
@@ -231,6 +263,10 @@ type (
 		ShowReadMe bool `json:"show_read_me,omitempty"`
 		// Owner-private note for identifying this share link
 		Note string `json:"note,omitempty"`
+		// Whether anonymous visitors can be escalated to share permissions
+		EscalateAnonymity bool `json:"escalate_anonymity,omitempty"`
+		// User IDs that have unlocked this paid share
+		UnlockedUsers []int `json:"unlocked_users,omitempty"`
 	}
 
 	OAuthClientProps struct {
@@ -257,16 +293,17 @@ const (
 	GroupPermissionArchiveTask
 	GroupPermissionWebDAVProxy
 	GroupPermissionShareDownload
-	GroupPermission_CommunityPlaceholder1
+	GroupPermissionShareFree
 	GroupPermissionRemoteDownload
-	GroupPermission_CommunityPlaceholder2
+	GroupPermissionRelocate
 	GroupPermissionRedirectedSource // not used
 	GroupPermissionAdvanceDelete
-	GroupPermission_CommunityPlaceholder3
-	GroupPermission_CommunityPlaceholder4
-	GroupPermissionSetExplicitUser_placeholder
+	GroupPermissionAllowSelectNode
+	GroupPermissionSetAnonymousPermission
+	GroupPermissionSetExplicitUser
 	GroupPermissionIgnoreFileOwnership // not used
 	GroupPermissionUniqueRedirectDirectLink
+	GroupPermissionFolderDirectLink
 )
 
 const (
@@ -274,7 +311,7 @@ const (
 	NodeCapabilityCreateArchive
 	NodeCapabilityExtractArchive
 	NodeCapabilityRemoteDownload
-	NodeCapability_CommunityPlaceholder
+	NodeCapabilityRelocate
 )
 
 const (
@@ -314,7 +351,8 @@ const (
 	PolicyTypeKs3    = "ks3"
 	PolicyTypeOd     = "onedrive"
 	PolicyTypeRemote = "remote"
-	PolicyTypeObs    = "obs"
+	PolicyTypeObs         = "obs"
+	PolicyTypeLoadBalance = "load_balance"
 )
 
 const (

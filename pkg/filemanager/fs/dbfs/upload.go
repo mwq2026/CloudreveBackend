@@ -11,6 +11,7 @@ import (
 	"github.com/cloudreve/Cloudreve/v4/ent"
 	"github.com/cloudreve/Cloudreve/v4/inventory"
 	"github.com/cloudreve/Cloudreve/v4/inventory/types"
+	"github.com/cloudreve/Cloudreve/v4/pkg/filemanager/driver/loadbalance"
 	"github.com/cloudreve/Cloudreve/v4/pkg/filemanager/fs"
 	"github.com/cloudreve/Cloudreve/v4/pkg/hashid"
 	"github.com/cloudreve/Cloudreve/v4/pkg/serializer"
@@ -132,6 +133,18 @@ func (f *DBFS) PrepareUpload(ctx context.Context, req *fs.UploadRequest, opts ..
 	}
 	if err != nil {
 		return nil, err
+	}
+	if policy != nil && policy.Type == types.PolicyTypeLoadBalance && policy.Settings != nil {
+		subMap := make(map[int]*ent.StoragePolicy, len(policy.Settings.LoadBalancePolicies))
+		for _, item := range policy.Settings.LoadBalancePolicies {
+			if sp, spErr := f.storagePolicyClient.GetPolicyByID(ctx, item.PolicyID); spErr == nil && sp != nil {
+				subMap[item.PolicyID] = sp
+			}
+		}
+		policy, err = loadbalance.SelectSubPolicy(policy, subMap)
+		if err != nil {
+			return nil, serializer.NewError(serializer.CodeInternalSetting, "Failed to select load balance storage policy", err)
+		}
 	}
 
 	// Encryption setting

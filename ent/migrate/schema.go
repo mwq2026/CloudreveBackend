@@ -8,6 +8,86 @@ import (
 )
 
 var (
+	// AbuseReportsColumns holds the columns for the "abuse_reports" table.
+	AbuseReportsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"mysql": "datetime"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"mysql": "datetime"}},
+		{Name: "deleted_at", Type: field.TypeTime, Nullable: true, SchemaType: map[string]string{"mysql": "datetime"}},
+		{Name: "category", Type: field.TypeInt, Default: 0},
+		{Name: "description", Type: field.TypeString, Nullable: true, Size: 2147483647},
+		{Name: "target_type", Type: field.TypeEnum, Enums: []string{"share", "file", "user"}, Default: "share"},
+		{Name: "target_id", Type: field.TypeInt},
+		{Name: "target_name", Type: field.TypeString, Nullable: true, Size: 512},
+		{Name: "reporter_id", Type: field.TypeInt, Nullable: true},
+		{Name: "reporter_ip", Type: field.TypeString, Nullable: true, Size: 64},
+		{Name: "status", Type: field.TypeEnum, Enums: []string{"pending", "resolved", "dismissed"}, Default: "pending"},
+		{Name: "admin_note", Type: field.TypeString, Nullable: true, Size: 2147483647},
+	}
+	// AbuseReportsTable holds the schema information for the "abuse_reports" table.
+	AbuseReportsTable = &schema.Table{
+		Name:       "abuse_reports",
+		Columns:    AbuseReportsColumns,
+		PrimaryKey: []*schema.Column{AbuseReportsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "abusereport_status",
+				Unique:  false,
+				Columns: []*schema.Column{AbuseReportsColumns[11]},
+			},
+			{
+				Name:    "abusereport_target_type_target_id",
+				Unique:  false,
+				Columns: []*schema.Column{AbuseReportsColumns[6], AbuseReportsColumns[7]},
+			},
+		},
+	}
+	// AuditEventsColumns holds the columns for the "audit_events" table.
+	AuditEventsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"mysql": "datetime"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"mysql": "datetime"}},
+		{Name: "deleted_at", Type: field.TypeTime, Nullable: true, SchemaType: map[string]string{"mysql": "datetime"}},
+		{Name: "event_type", Type: field.TypeInt},
+		{Name: "user_email", Type: field.TypeString, Nullable: true, Size: 128},
+		{Name: "ip", Type: field.TypeString, Nullable: true, Size: 64},
+		{Name: "user_agent", Type: field.TypeString, Nullable: true, Size: 512},
+		{Name: "target_id", Type: field.TypeString, Nullable: true, Size: 128},
+		{Name: "target_name", Type: field.TypeString, Nullable: true, Size: 512},
+		{Name: "details", Type: field.TypeJSON, Nullable: true},
+		{Name: "user_id", Type: field.TypeInt, Nullable: true},
+	}
+	// AuditEventsTable holds the schema information for the "audit_events" table.
+	AuditEventsTable = &schema.Table{
+		Name:       "audit_events",
+		Columns:    AuditEventsColumns,
+		PrimaryKey: []*schema.Column{AuditEventsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "audit_events_users_audit_events",
+				Columns:    []*schema.Column{AuditEventsColumns[11]},
+				RefColumns: []*schema.Column{UsersColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "auditevent_event_type",
+				Unique:  false,
+				Columns: []*schema.Column{AuditEventsColumns[4]},
+			},
+			{
+				Name:    "auditevent_user_id",
+				Unique:  false,
+				Columns: []*schema.Column{AuditEventsColumns[11]},
+			},
+			{
+				Name:    "auditevent_ip",
+				Unique:  false,
+				Columns: []*schema.Column{AuditEventsColumns[6]},
+			},
+		},
+	}
 	// DavAccountsColumns holds the columns for the "dav_accounts" table.
 	DavAccountsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt, Increment: true},
@@ -189,6 +269,40 @@ var (
 			},
 		},
 	}
+	// GiftCodesColumns holds the columns for the "gift_codes" table.
+	GiftCodesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"mysql": "datetime"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"mysql": "datetime"}},
+		{Name: "deleted_at", Type: field.TypeTime, Nullable: true, SchemaType: map[string]string{"mysql": "datetime"}},
+		{Name: "code", Type: field.TypeString, Unique: true, Size: 64},
+		{Name: "type", Type: field.TypeEnum, Enums: []string{"storage_pack", "group", "score"}},
+		{Name: "product_id", Type: field.TypeString, Nullable: true, Size: 64},
+		{Name: "name", Type: field.TypeString, Nullable: true, Size: 255},
+		{Name: "q", Type: field.TypeInt64, Default: 1},
+		{Name: "used", Type: field.TypeBool, Default: false},
+		{Name: "used_by", Type: field.TypeInt, Nullable: true},
+		{Name: "used_at", Type: field.TypeTime, Nullable: true, SchemaType: map[string]string{"mysql": "datetime"}},
+		{Name: "expires", Type: field.TypeTime, Nullable: true, SchemaType: map[string]string{"mysql": "datetime"}},
+	}
+	// GiftCodesTable holds the schema information for the "gift_codes" table.
+	GiftCodesTable = &schema.Table{
+		Name:       "gift_codes",
+		Columns:    GiftCodesColumns,
+		PrimaryKey: []*schema.Column{GiftCodesColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "giftcode_used",
+				Unique:  false,
+				Columns: []*schema.Column{GiftCodesColumns[9]},
+			},
+			{
+				Name:    "giftcode_type",
+				Unique:  false,
+				Columns: []*schema.Column{GiftCodesColumns[5]},
+			},
+		},
+	}
 	// GroupsColumns holds the columns for the "groups" table.
 	GroupsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt, Increment: true},
@@ -328,6 +442,51 @@ var (
 			},
 		},
 	}
+	// OrdersColumns holds the columns for the "orders" table.
+	OrdersColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"mysql": "datetime"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"mysql": "datetime"}},
+		{Name: "deleted_at", Type: field.TypeTime, Nullable: true, SchemaType: map[string]string{"mysql": "datetime"}},
+		{Name: "order_no", Type: field.TypeString, Unique: true, Size: 64},
+		{Name: "type", Type: field.TypeEnum, Enums: []string{"storage_pack", "group", "score", "share"}},
+		{Name: "method", Type: field.TypeString, Size: 32, Default: "points"},
+		{Name: "product_id", Type: field.TypeString, Nullable: true, Size: 64},
+		{Name: "name", Type: field.TypeString, Size: 255},
+		{Name: "num", Type: field.TypeInt, Default: 1},
+		{Name: "price", Type: field.TypeInt64, Default: 0},
+		{Name: "currency", Type: field.TypeString, Size: 16, Default: "CNY"},
+		{Name: "status", Type: field.TypeEnum, Enums: []string{"unpaid", "paid", "fulfilled", "canceled", "failed"}, Default: "unpaid"},
+		{Name: "paid_at", Type: field.TypeTime, Nullable: true, SchemaType: map[string]string{"mysql": "datetime"}},
+		{Name: "props", Type: field.TypeJSON, Nullable: true},
+		{Name: "user_id", Type: field.TypeInt},
+	}
+	// OrdersTable holds the schema information for the "orders" table.
+	OrdersTable = &schema.Table{
+		Name:       "orders",
+		Columns:    OrdersColumns,
+		PrimaryKey: []*schema.Column{OrdersColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "orders_users_orders",
+				Columns:    []*schema.Column{OrdersColumns[15]},
+				RefColumns: []*schema.Column{UsersColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "order_user_id_status",
+				Unique:  false,
+				Columns: []*schema.Column{OrdersColumns[15], OrdersColumns[12]},
+			},
+			{
+				Name:    "order_status",
+				Unique:  false,
+				Columns: []*schema.Column{OrdersColumns[12]},
+			},
+		},
+	}
 	// PasskeysColumns holds the columns for the "passkeys" table.
 	PasskeysColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt, Increment: true},
@@ -361,6 +520,69 @@ var (
 			},
 		},
 	}
+	// PortalGroupsColumns holds the columns for the "portal_groups" table.
+	PortalGroupsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"mysql": "datetime"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"mysql": "datetime"}},
+		{Name: "deleted_at", Type: field.TypeTime, Nullable: true, SchemaType: map[string]string{"mysql": "datetime"}},
+		{Name: "name", Type: field.TypeString, Size: 128},
+		{Name: "category", Type: field.TypeString, Nullable: true, Size: 64},
+		{Name: "color", Type: field.TypeString, Nullable: true, Size: 32},
+		{Name: "description", Type: field.TypeString, Nullable: true, Size: 512},
+		{Name: "icon", Type: field.TypeString, Nullable: true, Size: 64},
+		{Name: "sort_order", Type: field.TypeInt, Default: 0},
+		{Name: "enabled", Type: field.TypeBool, Default: true},
+	}
+	// PortalGroupsTable holds the schema information for the "portal_groups" table.
+	PortalGroupsTable = &schema.Table{
+		Name:       "portal_groups",
+		Columns:    PortalGroupsColumns,
+		PrimaryKey: []*schema.Column{PortalGroupsColumns[0]},
+	}
+	// PortalItemsColumns holds the columns for the "portal_items" table.
+	PortalItemsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"mysql": "datetime"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"mysql": "datetime"}},
+		{Name: "deleted_at", Type: field.TypeTime, Nullable: true, SchemaType: map[string]string{"mysql": "datetime"}},
+		{Name: "display_name", Type: field.TypeString, Nullable: true, Size: 255},
+		{Name: "description", Type: field.TypeString, Nullable: true, Size: 512},
+		{Name: "tags", Type: field.TypeJSON, Nullable: true},
+		{Name: "pinned", Type: field.TypeBool, Default: false},
+		{Name: "views", Type: field.TypeInt, Default: 0},
+		{Name: "sort_order", Type: field.TypeInt, Default: 0},
+		{Name: "allow_download", Type: field.TypeBool, Default: true},
+		{Name: "file_id", Type: field.TypeInt},
+		{Name: "group_id", Type: field.TypeInt},
+	}
+	// PortalItemsTable holds the schema information for the "portal_items" table.
+	PortalItemsTable = &schema.Table{
+		Name:       "portal_items",
+		Columns:    PortalItemsColumns,
+		PrimaryKey: []*schema.Column{PortalItemsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "portal_items_files_portal_items",
+				Columns:    []*schema.Column{PortalItemsColumns[11]},
+				RefColumns: []*schema.Column{FilesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+			{
+				Symbol:     "portal_items_portal_groups_items",
+				Columns:    []*schema.Column{PortalItemsColumns[12]},
+				RefColumns: []*schema.Column{PortalGroupsColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "portalitem_group_id_file_id",
+				Unique:  true,
+				Columns: []*schema.Column{PortalItemsColumns[12], PortalItemsColumns[11]},
+			},
+		},
+	}
 	// SettingsColumns holds the columns for the "settings" table.
 	SettingsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt, Increment: true},
@@ -385,6 +607,7 @@ var (
 		{Name: "password", Type: field.TypeString, Nullable: true},
 		{Name: "views", Type: field.TypeInt, Default: 0},
 		{Name: "downloads", Type: field.TypeInt, Default: 0},
+		{Name: "price", Type: field.TypeInt, Default: 0},
 		{Name: "expires", Type: field.TypeTime, Nullable: true, SchemaType: map[string]string{"mysql": "datetime"}},
 		{Name: "remain_downloads", Type: field.TypeInt, Nullable: true},
 		{Name: "props", Type: field.TypeJSON, Nullable: true},
@@ -399,15 +622,48 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "shares_files_shares",
-				Columns:    []*schema.Column{SharesColumns[10]},
+				Columns:    []*schema.Column{SharesColumns[11]},
 				RefColumns: []*schema.Column{FilesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "shares_users_shares",
-				Columns:    []*schema.Column{SharesColumns[11]},
+				Columns:    []*schema.Column{SharesColumns[12]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.SetNull,
+			},
+		},
+	}
+	// StoragePacksColumns holds the columns for the "storage_packs" table.
+	StoragePacksColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"mysql": "datetime"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"mysql": "datetime"}},
+		{Name: "deleted_at", Type: field.TypeTime, Nullable: true, SchemaType: map[string]string{"mysql": "datetime"}},
+		{Name: "name", Type: field.TypeString, Size: 255},
+		{Name: "active_time", Type: field.TypeTime, SchemaType: map[string]string{"mysql": "datetime"}},
+		{Name: "expired_time", Type: field.TypeTime, SchemaType: map[string]string{"mysql": "datetime"}},
+		{Name: "size", Type: field.TypeInt64, Default: 0},
+		{Name: "user_id", Type: field.TypeInt},
+	}
+	// StoragePacksTable holds the schema information for the "storage_packs" table.
+	StoragePacksTable = &schema.Table{
+		Name:       "storage_packs",
+		Columns:    StoragePacksColumns,
+		PrimaryKey: []*schema.Column{StoragePacksColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "storage_packs_users_storage_packs",
+				Columns:    []*schema.Column{StoragePacksColumns[8]},
+				RefColumns: []*schema.Column{UsersColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "storagepack_user_id_expired_time",
+				Unique:  false,
+				Columns: []*schema.Column{StoragePacksColumns[8], StoragePacksColumns[6]},
 			},
 		},
 	}
@@ -471,6 +727,45 @@ var (
 			},
 		},
 	}
+	// ThirdPartyAuthsColumns holds the columns for the "third_party_auths" table.
+	ThirdPartyAuthsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"mysql": "datetime"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"mysql": "datetime"}},
+		{Name: "deleted_at", Type: field.TypeTime, Nullable: true, SchemaType: map[string]string{"mysql": "datetime"}},
+		{Name: "provider", Type: field.TypeString, Size: 32},
+		{Name: "open_id", Type: field.TypeString, Size: 255},
+		{Name: "union_id", Type: field.TypeString, Nullable: true, Size: 255},
+		{Name: "display_name", Type: field.TypeString, Nullable: true, Size: 255},
+		{Name: "avatar", Type: field.TypeString, Nullable: true, Size: 512},
+		{Name: "user_id", Type: field.TypeInt},
+	}
+	// ThirdPartyAuthsTable holds the schema information for the "third_party_auths" table.
+	ThirdPartyAuthsTable = &schema.Table{
+		Name:       "third_party_auths",
+		Columns:    ThirdPartyAuthsColumns,
+		PrimaryKey: []*schema.Column{ThirdPartyAuthsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "third_party_auths_users_third_party_auths",
+				Columns:    []*schema.Column{ThirdPartyAuthsColumns[9]},
+				RefColumns: []*schema.Column{UsersColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "thirdpartyauth_provider_open_id",
+				Unique:  true,
+				Columns: []*schema.Column{ThirdPartyAuthsColumns[4], ThirdPartyAuthsColumns[5]},
+			},
+			{
+				Name:    "thirdpartyauth_user_id_provider",
+				Unique:  false,
+				Columns: []*schema.Column{ThirdPartyAuthsColumns[9], ThirdPartyAuthsColumns[4]},
+			},
+		},
+	}
 	// UsersColumns holds the columns for the "users" table.
 	UsersColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt, Increment: true},
@@ -481,7 +776,11 @@ var (
 		{Name: "nick", Type: field.TypeString, Size: 100},
 		{Name: "password", Type: field.TypeString, Nullable: true},
 		{Name: "status", Type: field.TypeEnum, Enums: []string{"active", "inactive", "manual_banned", "sys_banned"}, Default: "active"},
+		{Name: "role", Type: field.TypeEnum, Enums: []string{"standard", "preview_viewer"}, Default: "standard"},
 		{Name: "storage", Type: field.TypeInt64, Default: 0},
+		{Name: "score", Type: field.TypeInt, Default: 0},
+		{Name: "group_expires", Type: field.TypeTime, Nullable: true, SchemaType: map[string]string{"mysql": "datetime"}},
+		{Name: "previous_group_id", Type: field.TypeInt, Nullable: true},
 		{Name: "two_factor_secret", Type: field.TypeString, Nullable: true},
 		{Name: "avatar", Type: field.TypeString, Nullable: true},
 		{Name: "settings", Type: field.TypeJSON, Nullable: true},
@@ -495,7 +794,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "users_groups_users",
-				Columns:    []*schema.Column{UsersColumns[12]},
+				Columns:    []*schema.Column{UsersColumns[16]},
 				RefColumns: []*schema.Column{GroupsColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -528,27 +827,36 @@ var (
 	}
 	// Tables holds all the tables in the schema.
 	Tables = []*schema.Table{
+		AbuseReportsTable,
+		AuditEventsTable,
 		DavAccountsTable,
 		DirectLinksTable,
 		EntitiesTable,
 		FilesTable,
 		FsEventsTable,
+		GiftCodesTable,
 		GroupsTable,
 		MetadataTable,
 		NodesTable,
 		OauthClientsTable,
 		OauthGrantsTable,
+		OrdersTable,
 		PasskeysTable,
+		PortalGroupsTable,
+		PortalItemsTable,
 		SettingsTable,
 		SharesTable,
+		StoragePacksTable,
 		StoragePoliciesTable,
 		TasksTable,
+		ThirdPartyAuthsTable,
 		UsersTable,
 		FileEntitiesTable,
 	}
 )
 
 func init() {
+	AuditEventsTable.ForeignKeys[0].RefTable = UsersTable
 	DavAccountsTable.ForeignKeys[0].RefTable = UsersTable
 	DirectLinksTable.ForeignKeys[0].RefTable = FilesTable
 	EntitiesTable.ForeignKeys[0].RefTable = StoragePoliciesTable
@@ -561,11 +869,16 @@ func init() {
 	MetadataTable.ForeignKeys[0].RefTable = FilesTable
 	OauthGrantsTable.ForeignKeys[0].RefTable = OauthClientsTable
 	OauthGrantsTable.ForeignKeys[1].RefTable = UsersTable
+	OrdersTable.ForeignKeys[0].RefTable = UsersTable
 	PasskeysTable.ForeignKeys[0].RefTable = UsersTable
+	PortalItemsTable.ForeignKeys[0].RefTable = FilesTable
+	PortalItemsTable.ForeignKeys[1].RefTable = PortalGroupsTable
 	SharesTable.ForeignKeys[0].RefTable = FilesTable
 	SharesTable.ForeignKeys[1].RefTable = UsersTable
+	StoragePacksTable.ForeignKeys[0].RefTable = UsersTable
 	StoragePoliciesTable.ForeignKeys[0].RefTable = NodesTable
 	TasksTable.ForeignKeys[0].RefTable = UsersTable
+	ThirdPartyAuthsTable.ForeignKeys[0].RefTable = UsersTable
 	UsersTable.ForeignKeys[0].RefTable = GroupsTable
 	FileEntitiesTable.ForeignKeys[0].RefTable = FilesTable
 	FileEntitiesTable.ForeignKeys[1].RefTable = EntitiesTable

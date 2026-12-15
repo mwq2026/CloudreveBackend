@@ -177,6 +177,9 @@ func (s *UpsertUserService) Update(c *gin.Context) (*GetUserResponse, error) {
 		if s.User.GroupUsers != existing.GroupUsers {
 			return nil, serializer.NewError(serializer.CodeInvalidActionOnDefaultUser, "Cannot change default user's group", nil)
 		}
+		if s.User.Role == user.RolePreviewViewer {
+			return nil, serializer.NewError(serializer.CodeInvalidActionOnDefaultUser, "Cannot set default admin user as preview viewer", nil)
+		}
 
 		if s.User.Status != user.StatusActive {
 			return nil, serializer.NewError(serializer.CodeInvalidActionOnDefaultUser, "Cannot change default user's status", nil)

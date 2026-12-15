@@ -5,22 +5,30 @@ package runtime
 import (
 	"time"
 
+	"github.com/cloudreve/Cloudreve/v4/ent/abusereport"
+	"github.com/cloudreve/Cloudreve/v4/ent/auditevent"
 	"github.com/cloudreve/Cloudreve/v4/ent/davaccount"
 	"github.com/cloudreve/Cloudreve/v4/ent/directlink"
 	"github.com/cloudreve/Cloudreve/v4/ent/entity"
 	"github.com/cloudreve/Cloudreve/v4/ent/file"
 	"github.com/cloudreve/Cloudreve/v4/ent/fsevent"
+	"github.com/cloudreve/Cloudreve/v4/ent/giftcode"
 	"github.com/cloudreve/Cloudreve/v4/ent/group"
 	"github.com/cloudreve/Cloudreve/v4/ent/metadata"
 	"github.com/cloudreve/Cloudreve/v4/ent/node"
 	"github.com/cloudreve/Cloudreve/v4/ent/oauthclient"
 	"github.com/cloudreve/Cloudreve/v4/ent/oauthgrant"
+	"github.com/cloudreve/Cloudreve/v4/ent/order"
 	"github.com/cloudreve/Cloudreve/v4/ent/passkey"
+	"github.com/cloudreve/Cloudreve/v4/ent/portalgroup"
+	"github.com/cloudreve/Cloudreve/v4/ent/portalitem"
 	"github.com/cloudreve/Cloudreve/v4/ent/schema"
 	"github.com/cloudreve/Cloudreve/v4/ent/setting"
 	"github.com/cloudreve/Cloudreve/v4/ent/share"
+	"github.com/cloudreve/Cloudreve/v4/ent/storagepack"
 	"github.com/cloudreve/Cloudreve/v4/ent/storagepolicy"
 	"github.com/cloudreve/Cloudreve/v4/ent/task"
+	"github.com/cloudreve/Cloudreve/v4/ent/thirdpartyauth"
 	"github.com/cloudreve/Cloudreve/v4/ent/user"
 	"github.com/cloudreve/Cloudreve/v4/inventory/types"
 )
@@ -29,6 +37,76 @@ import (
 // (default values, validators, hooks and policies) and stitches it
 // to their package variables.
 func init() {
+	abusereportMixin := schema.AbuseReport{}.Mixin()
+	abusereportMixinHooks0 := abusereportMixin[0].Hooks()
+	abusereport.Hooks[0] = abusereportMixinHooks0[0]
+	abusereportMixinInters0 := abusereportMixin[0].Interceptors()
+	abusereport.Interceptors[0] = abusereportMixinInters0[0]
+	abusereportMixinFields0 := abusereportMixin[0].Fields()
+	_ = abusereportMixinFields0
+	abusereportFields := schema.AbuseReport{}.Fields()
+	_ = abusereportFields
+	// abusereportDescCreatedAt is the schema descriptor for created_at field.
+	abusereportDescCreatedAt := abusereportMixinFields0[0].Descriptor()
+	// abusereport.DefaultCreatedAt holds the default value on creation for the created_at field.
+	abusereport.DefaultCreatedAt = abusereportDescCreatedAt.Default.(func() time.Time)
+	// abusereportDescUpdatedAt is the schema descriptor for updated_at field.
+	abusereportDescUpdatedAt := abusereportMixinFields0[1].Descriptor()
+	// abusereport.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	abusereport.DefaultUpdatedAt = abusereportDescUpdatedAt.Default.(func() time.Time)
+	// abusereport.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	abusereport.UpdateDefaultUpdatedAt = abusereportDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// abusereportDescCategory is the schema descriptor for category field.
+	abusereportDescCategory := abusereportFields[0].Descriptor()
+	// abusereport.DefaultCategory holds the default value on creation for the category field.
+	abusereport.DefaultCategory = abusereportDescCategory.Default.(int)
+	// abusereportDescTargetName is the schema descriptor for target_name field.
+	abusereportDescTargetName := abusereportFields[4].Descriptor()
+	// abusereport.TargetNameValidator is a validator for the "target_name" field. It is called by the builders before save.
+	abusereport.TargetNameValidator = abusereportDescTargetName.Validators[0].(func(string) error)
+	// abusereportDescReporterIP is the schema descriptor for reporter_ip field.
+	abusereportDescReporterIP := abusereportFields[6].Descriptor()
+	// abusereport.ReporterIPValidator is a validator for the "reporter_ip" field. It is called by the builders before save.
+	abusereport.ReporterIPValidator = abusereportDescReporterIP.Validators[0].(func(string) error)
+	auditeventMixin := schema.AuditEvent{}.Mixin()
+	auditeventMixinHooks0 := auditeventMixin[0].Hooks()
+	auditevent.Hooks[0] = auditeventMixinHooks0[0]
+	auditeventMixinInters0 := auditeventMixin[0].Interceptors()
+	auditevent.Interceptors[0] = auditeventMixinInters0[0]
+	auditeventMixinFields0 := auditeventMixin[0].Fields()
+	_ = auditeventMixinFields0
+	auditeventFields := schema.AuditEvent{}.Fields()
+	_ = auditeventFields
+	// auditeventDescCreatedAt is the schema descriptor for created_at field.
+	auditeventDescCreatedAt := auditeventMixinFields0[0].Descriptor()
+	// auditevent.DefaultCreatedAt holds the default value on creation for the created_at field.
+	auditevent.DefaultCreatedAt = auditeventDescCreatedAt.Default.(func() time.Time)
+	// auditeventDescUpdatedAt is the schema descriptor for updated_at field.
+	auditeventDescUpdatedAt := auditeventMixinFields0[1].Descriptor()
+	// auditevent.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	auditevent.DefaultUpdatedAt = auditeventDescUpdatedAt.Default.(func() time.Time)
+	// auditevent.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	auditevent.UpdateDefaultUpdatedAt = auditeventDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// auditeventDescUserEmail is the schema descriptor for user_email field.
+	auditeventDescUserEmail := auditeventFields[2].Descriptor()
+	// auditevent.UserEmailValidator is a validator for the "user_email" field. It is called by the builders before save.
+	auditevent.UserEmailValidator = auditeventDescUserEmail.Validators[0].(func(string) error)
+	// auditeventDescIP is the schema descriptor for ip field.
+	auditeventDescIP := auditeventFields[3].Descriptor()
+	// auditevent.IPValidator is a validator for the "ip" field. It is called by the builders before save.
+	auditevent.IPValidator = auditeventDescIP.Validators[0].(func(string) error)
+	// auditeventDescUserAgent is the schema descriptor for user_agent field.
+	auditeventDescUserAgent := auditeventFields[4].Descriptor()
+	// auditevent.UserAgentValidator is a validator for the "user_agent" field. It is called by the builders before save.
+	auditevent.UserAgentValidator = auditeventDescUserAgent.Validators[0].(func(string) error)
+	// auditeventDescTargetID is the schema descriptor for target_id field.
+	auditeventDescTargetID := auditeventFields[5].Descriptor()
+	// auditevent.TargetIDValidator is a validator for the "target_id" field. It is called by the builders before save.
+	auditevent.TargetIDValidator = auditeventDescTargetID.Validators[0].(func(string) error)
+	// auditeventDescTargetName is the schema descriptor for target_name field.
+	auditeventDescTargetName := auditeventFields[6].Descriptor()
+	// auditevent.TargetNameValidator is a validator for the "target_name" field. It is called by the builders before save.
+	auditevent.TargetNameValidator = auditeventDescTargetName.Validators[0].(func(string) error)
 	davaccountMixin := schema.DavAccount{}.Mixin()
 	davaccountMixinHooks0 := davaccountMixin[0].Hooks()
 	davaccount.Hooks[0] = davaccountMixinHooks0[0]
@@ -129,6 +207,45 @@ func init() {
 	fsevent.DefaultUpdatedAt = fseventDescUpdatedAt.Default.(func() time.Time)
 	// fsevent.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	fsevent.UpdateDefaultUpdatedAt = fseventDescUpdatedAt.UpdateDefault.(func() time.Time)
+	giftcodeMixin := schema.GiftCode{}.Mixin()
+	giftcodeMixinHooks0 := giftcodeMixin[0].Hooks()
+	giftcode.Hooks[0] = giftcodeMixinHooks0[0]
+	giftcodeMixinInters0 := giftcodeMixin[0].Interceptors()
+	giftcode.Interceptors[0] = giftcodeMixinInters0[0]
+	giftcodeMixinFields0 := giftcodeMixin[0].Fields()
+	_ = giftcodeMixinFields0
+	giftcodeFields := schema.GiftCode{}.Fields()
+	_ = giftcodeFields
+	// giftcodeDescCreatedAt is the schema descriptor for created_at field.
+	giftcodeDescCreatedAt := giftcodeMixinFields0[0].Descriptor()
+	// giftcode.DefaultCreatedAt holds the default value on creation for the created_at field.
+	giftcode.DefaultCreatedAt = giftcodeDescCreatedAt.Default.(func() time.Time)
+	// giftcodeDescUpdatedAt is the schema descriptor for updated_at field.
+	giftcodeDescUpdatedAt := giftcodeMixinFields0[1].Descriptor()
+	// giftcode.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	giftcode.DefaultUpdatedAt = giftcodeDescUpdatedAt.Default.(func() time.Time)
+	// giftcode.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	giftcode.UpdateDefaultUpdatedAt = giftcodeDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// giftcodeDescCode is the schema descriptor for code field.
+	giftcodeDescCode := giftcodeFields[0].Descriptor()
+	// giftcode.CodeValidator is a validator for the "code" field. It is called by the builders before save.
+	giftcode.CodeValidator = giftcodeDescCode.Validators[0].(func(string) error)
+	// giftcodeDescProductID is the schema descriptor for product_id field.
+	giftcodeDescProductID := giftcodeFields[2].Descriptor()
+	// giftcode.ProductIDValidator is a validator for the "product_id" field. It is called by the builders before save.
+	giftcode.ProductIDValidator = giftcodeDescProductID.Validators[0].(func(string) error)
+	// giftcodeDescName is the schema descriptor for name field.
+	giftcodeDescName := giftcodeFields[3].Descriptor()
+	// giftcode.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	giftcode.NameValidator = giftcodeDescName.Validators[0].(func(string) error)
+	// giftcodeDescQ is the schema descriptor for q field.
+	giftcodeDescQ := giftcodeFields[4].Descriptor()
+	// giftcode.DefaultQ holds the default value on creation for the q field.
+	giftcode.DefaultQ = giftcodeDescQ.Default.(int64)
+	// giftcodeDescUsed is the schema descriptor for used field.
+	giftcodeDescUsed := giftcodeFields[5].Descriptor()
+	// giftcode.DefaultUsed holds the default value on creation for the used field.
+	giftcode.DefaultUsed = giftcodeDescUsed.Default.(bool)
 	groupMixin := schema.Group{}.Mixin()
 	groupMixinHooks0 := groupMixin[0].Hooks()
 	group.Hooks[0] = groupMixinHooks0[0]
@@ -276,6 +393,61 @@ func init() {
 	oauthgrantDescScopes := oauthgrantFields[2].Descriptor()
 	// oauthgrant.DefaultScopes holds the default value on creation for the scopes field.
 	oauthgrant.DefaultScopes = oauthgrantDescScopes.Default.([]string)
+	orderMixin := schema.Order{}.Mixin()
+	orderMixinHooks0 := orderMixin[0].Hooks()
+	order.Hooks[0] = orderMixinHooks0[0]
+	orderMixinInters0 := orderMixin[0].Interceptors()
+	order.Interceptors[0] = orderMixinInters0[0]
+	orderMixinFields0 := orderMixin[0].Fields()
+	_ = orderMixinFields0
+	orderFields := schema.Order{}.Fields()
+	_ = orderFields
+	// orderDescCreatedAt is the schema descriptor for created_at field.
+	orderDescCreatedAt := orderMixinFields0[0].Descriptor()
+	// order.DefaultCreatedAt holds the default value on creation for the created_at field.
+	order.DefaultCreatedAt = orderDescCreatedAt.Default.(func() time.Time)
+	// orderDescUpdatedAt is the schema descriptor for updated_at field.
+	orderDescUpdatedAt := orderMixinFields0[1].Descriptor()
+	// order.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	order.DefaultUpdatedAt = orderDescUpdatedAt.Default.(func() time.Time)
+	// order.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	order.UpdateDefaultUpdatedAt = orderDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// orderDescOrderNo is the schema descriptor for order_no field.
+	orderDescOrderNo := orderFields[0].Descriptor()
+	// order.OrderNoValidator is a validator for the "order_no" field. It is called by the builders before save.
+	order.OrderNoValidator = orderDescOrderNo.Validators[0].(func(string) error)
+	// orderDescMethod is the schema descriptor for method field.
+	orderDescMethod := orderFields[2].Descriptor()
+	// order.DefaultMethod holds the default value on creation for the method field.
+	order.DefaultMethod = orderDescMethod.Default.(string)
+	// order.MethodValidator is a validator for the "method" field. It is called by the builders before save.
+	order.MethodValidator = orderDescMethod.Validators[0].(func(string) error)
+	// orderDescProductID is the schema descriptor for product_id field.
+	orderDescProductID := orderFields[3].Descriptor()
+	// order.ProductIDValidator is a validator for the "product_id" field. It is called by the builders before save.
+	order.ProductIDValidator = orderDescProductID.Validators[0].(func(string) error)
+	// orderDescName is the schema descriptor for name field.
+	orderDescName := orderFields[4].Descriptor()
+	// order.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	order.NameValidator = orderDescName.Validators[0].(func(string) error)
+	// orderDescNum is the schema descriptor for num field.
+	orderDescNum := orderFields[5].Descriptor()
+	// order.DefaultNum holds the default value on creation for the num field.
+	order.DefaultNum = orderDescNum.Default.(int)
+	// orderDescPrice is the schema descriptor for price field.
+	orderDescPrice := orderFields[6].Descriptor()
+	// order.DefaultPrice holds the default value on creation for the price field.
+	order.DefaultPrice = orderDescPrice.Default.(int64)
+	// orderDescCurrency is the schema descriptor for currency field.
+	orderDescCurrency := orderFields[7].Descriptor()
+	// order.DefaultCurrency holds the default value on creation for the currency field.
+	order.DefaultCurrency = orderDescCurrency.Default.(string)
+	// order.CurrencyValidator is a validator for the "currency" field. It is called by the builders before save.
+	order.CurrencyValidator = orderDescCurrency.Validators[0].(func(string) error)
+	// orderDescProps is the schema descriptor for props field.
+	orderDescProps := orderFields[11].Descriptor()
+	// order.DefaultProps holds the default value on creation for the props field.
+	order.DefaultProps = orderDescProps.Default.(*types.OrderProps)
 	passkeyMixin := schema.Passkey{}.Mixin()
 	passkeyMixinHooks0 := passkeyMixin[0].Hooks()
 	passkey.Hooks[0] = passkeyMixinHooks0[0]
@@ -295,6 +467,110 @@ func init() {
 	passkey.DefaultUpdatedAt = passkeyDescUpdatedAt.Default.(func() time.Time)
 	// passkey.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	passkey.UpdateDefaultUpdatedAt = passkeyDescUpdatedAt.UpdateDefault.(func() time.Time)
+	portalgroupMixin := schema.PortalGroup{}.Mixin()
+	portalgroupMixinHooks0 := portalgroupMixin[0].Hooks()
+	portalgroup.Hooks[0] = portalgroupMixinHooks0[0]
+	portalgroupMixinInters0 := portalgroupMixin[0].Interceptors()
+	portalgroup.Interceptors[0] = portalgroupMixinInters0[0]
+	portalgroupMixinFields0 := portalgroupMixin[0].Fields()
+	_ = portalgroupMixinFields0
+	portalgroupFields := schema.PortalGroup{}.Fields()
+	_ = portalgroupFields
+	// portalgroupDescCreatedAt is the schema descriptor for created_at field.
+	portalgroupDescCreatedAt := portalgroupMixinFields0[0].Descriptor()
+	// portalgroup.DefaultCreatedAt holds the default value on creation for the created_at field.
+	portalgroup.DefaultCreatedAt = portalgroupDescCreatedAt.Default.(func() time.Time)
+	// portalgroupDescUpdatedAt is the schema descriptor for updated_at field.
+	portalgroupDescUpdatedAt := portalgroupMixinFields0[1].Descriptor()
+	// portalgroup.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	portalgroup.DefaultUpdatedAt = portalgroupDescUpdatedAt.Default.(func() time.Time)
+	// portalgroup.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	portalgroup.UpdateDefaultUpdatedAt = portalgroupDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// portalgroupDescName is the schema descriptor for name field.
+	portalgroupDescName := portalgroupFields[0].Descriptor()
+	// portalgroup.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	portalgroup.NameValidator = func() func(string) error {
+		validators := portalgroupDescName.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(name string) error {
+			for _, fn := range fns {
+				if err := fn(name); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// portalgroupDescCategory is the schema descriptor for category field.
+	portalgroupDescCategory := portalgroupFields[1].Descriptor()
+	// portalgroup.CategoryValidator is a validator for the "category" field. It is called by the builders before save.
+	portalgroup.CategoryValidator = portalgroupDescCategory.Validators[0].(func(string) error)
+	// portalgroupDescColor is the schema descriptor for color field.
+	portalgroupDescColor := portalgroupFields[2].Descriptor()
+	// portalgroup.ColorValidator is a validator for the "color" field. It is called by the builders before save.
+	portalgroup.ColorValidator = portalgroupDescColor.Validators[0].(func(string) error)
+	// portalgroupDescDescription is the schema descriptor for description field.
+	portalgroupDescDescription := portalgroupFields[3].Descriptor()
+	// portalgroup.DescriptionValidator is a validator for the "description" field. It is called by the builders before save.
+	portalgroup.DescriptionValidator = portalgroupDescDescription.Validators[0].(func(string) error)
+	// portalgroupDescIcon is the schema descriptor for icon field.
+	portalgroupDescIcon := portalgroupFields[4].Descriptor()
+	// portalgroup.IconValidator is a validator for the "icon" field. It is called by the builders before save.
+	portalgroup.IconValidator = portalgroupDescIcon.Validators[0].(func(string) error)
+	// portalgroupDescSortOrder is the schema descriptor for sort_order field.
+	portalgroupDescSortOrder := portalgroupFields[5].Descriptor()
+	// portalgroup.DefaultSortOrder holds the default value on creation for the sort_order field.
+	portalgroup.DefaultSortOrder = portalgroupDescSortOrder.Default.(int)
+	// portalgroupDescEnabled is the schema descriptor for enabled field.
+	portalgroupDescEnabled := portalgroupFields[6].Descriptor()
+	// portalgroup.DefaultEnabled holds the default value on creation for the enabled field.
+	portalgroup.DefaultEnabled = portalgroupDescEnabled.Default.(bool)
+	portalitemMixin := schema.PortalItem{}.Mixin()
+	portalitemMixinHooks0 := portalitemMixin[0].Hooks()
+	portalitem.Hooks[0] = portalitemMixinHooks0[0]
+	portalitemMixinInters0 := portalitemMixin[0].Interceptors()
+	portalitem.Interceptors[0] = portalitemMixinInters0[0]
+	portalitemMixinFields0 := portalitemMixin[0].Fields()
+	_ = portalitemMixinFields0
+	portalitemFields := schema.PortalItem{}.Fields()
+	_ = portalitemFields
+	// portalitemDescCreatedAt is the schema descriptor for created_at field.
+	portalitemDescCreatedAt := portalitemMixinFields0[0].Descriptor()
+	// portalitem.DefaultCreatedAt holds the default value on creation for the created_at field.
+	portalitem.DefaultCreatedAt = portalitemDescCreatedAt.Default.(func() time.Time)
+	// portalitemDescUpdatedAt is the schema descriptor for updated_at field.
+	portalitemDescUpdatedAt := portalitemMixinFields0[1].Descriptor()
+	// portalitem.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	portalitem.DefaultUpdatedAt = portalitemDescUpdatedAt.Default.(func() time.Time)
+	// portalitem.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	portalitem.UpdateDefaultUpdatedAt = portalitemDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// portalitemDescDisplayName is the schema descriptor for display_name field.
+	portalitemDescDisplayName := portalitemFields[2].Descriptor()
+	// portalitem.DisplayNameValidator is a validator for the "display_name" field. It is called by the builders before save.
+	portalitem.DisplayNameValidator = portalitemDescDisplayName.Validators[0].(func(string) error)
+	// portalitemDescDescription is the schema descriptor for description field.
+	portalitemDescDescription := portalitemFields[3].Descriptor()
+	// portalitem.DescriptionValidator is a validator for the "description" field. It is called by the builders before save.
+	portalitem.DescriptionValidator = portalitemDescDescription.Validators[0].(func(string) error)
+	// portalitemDescPinned is the schema descriptor for pinned field.
+	portalitemDescPinned := portalitemFields[5].Descriptor()
+	// portalitem.DefaultPinned holds the default value on creation for the pinned field.
+	portalitem.DefaultPinned = portalitemDescPinned.Default.(bool)
+	// portalitemDescViews is the schema descriptor for views field.
+	portalitemDescViews := portalitemFields[6].Descriptor()
+	// portalitem.DefaultViews holds the default value on creation for the views field.
+	portalitem.DefaultViews = portalitemDescViews.Default.(int)
+	// portalitemDescSortOrder is the schema descriptor for sort_order field.
+	portalitemDescSortOrder := portalitemFields[7].Descriptor()
+	// portalitem.DefaultSortOrder holds the default value on creation for the sort_order field.
+	portalitem.DefaultSortOrder = portalitemDescSortOrder.Default.(int)
+	// portalitemDescAllowDownload is the schema descriptor for allow_download field.
+	portalitemDescAllowDownload := portalitemFields[8].Descriptor()
+	// portalitem.DefaultAllowDownload holds the default value on creation for the allow_download field.
+	portalitem.DefaultAllowDownload = portalitemDescAllowDownload.Default.(bool)
 	settingMixin := schema.Setting{}.Mixin()
 	settingMixinHooks0 := settingMixin[0].Hooks()
 	setting.Hooks[0] = settingMixinHooks0[0]
@@ -341,6 +617,41 @@ func init() {
 	shareDescDownloads := shareFields[2].Descriptor()
 	// share.DefaultDownloads holds the default value on creation for the downloads field.
 	share.DefaultDownloads = shareDescDownloads.Default.(int)
+	// shareDescPrice is the schema descriptor for price field.
+	shareDescPrice := shareFields[3].Descriptor()
+	// share.DefaultPrice holds the default value on creation for the price field.
+	share.DefaultPrice = shareDescPrice.Default.(int)
+	storagepackMixin := schema.StoragePack{}.Mixin()
+	storagepackMixinHooks0 := storagepackMixin[0].Hooks()
+	storagepack.Hooks[0] = storagepackMixinHooks0[0]
+	storagepackMixinInters0 := storagepackMixin[0].Interceptors()
+	storagepack.Interceptors[0] = storagepackMixinInters0[0]
+	storagepackMixinFields0 := storagepackMixin[0].Fields()
+	_ = storagepackMixinFields0
+	storagepackFields := schema.StoragePack{}.Fields()
+	_ = storagepackFields
+	// storagepackDescCreatedAt is the schema descriptor for created_at field.
+	storagepackDescCreatedAt := storagepackMixinFields0[0].Descriptor()
+	// storagepack.DefaultCreatedAt holds the default value on creation for the created_at field.
+	storagepack.DefaultCreatedAt = storagepackDescCreatedAt.Default.(func() time.Time)
+	// storagepackDescUpdatedAt is the schema descriptor for updated_at field.
+	storagepackDescUpdatedAt := storagepackMixinFields0[1].Descriptor()
+	// storagepack.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	storagepack.DefaultUpdatedAt = storagepackDescUpdatedAt.Default.(func() time.Time)
+	// storagepack.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	storagepack.UpdateDefaultUpdatedAt = storagepackDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// storagepackDescName is the schema descriptor for name field.
+	storagepackDescName := storagepackFields[0].Descriptor()
+	// storagepack.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	storagepack.NameValidator = storagepackDescName.Validators[0].(func(string) error)
+	// storagepackDescActiveTime is the schema descriptor for active_time field.
+	storagepackDescActiveTime := storagepackFields[1].Descriptor()
+	// storagepack.DefaultActiveTime holds the default value on creation for the active_time field.
+	storagepack.DefaultActiveTime = storagepackDescActiveTime.Default.(func() time.Time)
+	// storagepackDescSize is the schema descriptor for size field.
+	storagepackDescSize := storagepackFields[3].Descriptor()
+	// storagepack.DefaultSize holds the default value on creation for the size field.
+	storagepack.DefaultSize = storagepackDescSize.Default.(int64)
 	storagepolicyMixin := schema.StoragePolicy{}.Mixin()
 	storagepolicyMixinHooks0 := storagepolicyMixin[0].Hooks()
 	storagepolicy.Hooks[0] = storagepolicyMixinHooks0[0]
@@ -383,6 +694,45 @@ func init() {
 	task.DefaultUpdatedAt = taskDescUpdatedAt.Default.(func() time.Time)
 	// task.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	task.UpdateDefaultUpdatedAt = taskDescUpdatedAt.UpdateDefault.(func() time.Time)
+	thirdpartyauthMixin := schema.ThirdPartyAuth{}.Mixin()
+	thirdpartyauthMixinHooks0 := thirdpartyauthMixin[0].Hooks()
+	thirdpartyauth.Hooks[0] = thirdpartyauthMixinHooks0[0]
+	thirdpartyauthMixinInters0 := thirdpartyauthMixin[0].Interceptors()
+	thirdpartyauth.Interceptors[0] = thirdpartyauthMixinInters0[0]
+	thirdpartyauthMixinFields0 := thirdpartyauthMixin[0].Fields()
+	_ = thirdpartyauthMixinFields0
+	thirdpartyauthFields := schema.ThirdPartyAuth{}.Fields()
+	_ = thirdpartyauthFields
+	// thirdpartyauthDescCreatedAt is the schema descriptor for created_at field.
+	thirdpartyauthDescCreatedAt := thirdpartyauthMixinFields0[0].Descriptor()
+	// thirdpartyauth.DefaultCreatedAt holds the default value on creation for the created_at field.
+	thirdpartyauth.DefaultCreatedAt = thirdpartyauthDescCreatedAt.Default.(func() time.Time)
+	// thirdpartyauthDescUpdatedAt is the schema descriptor for updated_at field.
+	thirdpartyauthDescUpdatedAt := thirdpartyauthMixinFields0[1].Descriptor()
+	// thirdpartyauth.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	thirdpartyauth.DefaultUpdatedAt = thirdpartyauthDescUpdatedAt.Default.(func() time.Time)
+	// thirdpartyauth.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	thirdpartyauth.UpdateDefaultUpdatedAt = thirdpartyauthDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// thirdpartyauthDescProvider is the schema descriptor for provider field.
+	thirdpartyauthDescProvider := thirdpartyauthFields[0].Descriptor()
+	// thirdpartyauth.ProviderValidator is a validator for the "provider" field. It is called by the builders before save.
+	thirdpartyauth.ProviderValidator = thirdpartyauthDescProvider.Validators[0].(func(string) error)
+	// thirdpartyauthDescOpenID is the schema descriptor for open_id field.
+	thirdpartyauthDescOpenID := thirdpartyauthFields[1].Descriptor()
+	// thirdpartyauth.OpenIDValidator is a validator for the "open_id" field. It is called by the builders before save.
+	thirdpartyauth.OpenIDValidator = thirdpartyauthDescOpenID.Validators[0].(func(string) error)
+	// thirdpartyauthDescUnionID is the schema descriptor for union_id field.
+	thirdpartyauthDescUnionID := thirdpartyauthFields[2].Descriptor()
+	// thirdpartyauth.UnionIDValidator is a validator for the "union_id" field. It is called by the builders before save.
+	thirdpartyauth.UnionIDValidator = thirdpartyauthDescUnionID.Validators[0].(func(string) error)
+	// thirdpartyauthDescDisplayName is the schema descriptor for display_name field.
+	thirdpartyauthDescDisplayName := thirdpartyauthFields[3].Descriptor()
+	// thirdpartyauth.DisplayNameValidator is a validator for the "display_name" field. It is called by the builders before save.
+	thirdpartyauth.DisplayNameValidator = thirdpartyauthDescDisplayName.Validators[0].(func(string) error)
+	// thirdpartyauthDescAvatar is the schema descriptor for avatar field.
+	thirdpartyauthDescAvatar := thirdpartyauthFields[4].Descriptor()
+	// thirdpartyauth.AvatarValidator is a validator for the "avatar" field. It is called by the builders before save.
+	thirdpartyauth.AvatarValidator = thirdpartyauthDescAvatar.Validators[0].(func(string) error)
 	userMixin := schema.User{}.Mixin()
 	userMixinHooks0 := userMixin[0].Hooks()
 	user.Hooks[0] = userMixinHooks0[0]
@@ -411,11 +761,15 @@ func init() {
 	// user.NickValidator is a validator for the "nick" field. It is called by the builders before save.
 	user.NickValidator = userDescNick.Validators[0].(func(string) error)
 	// userDescStorage is the schema descriptor for storage field.
-	userDescStorage := userFields[4].Descriptor()
+	userDescStorage := userFields[5].Descriptor()
 	// user.DefaultStorage holds the default value on creation for the storage field.
 	user.DefaultStorage = userDescStorage.Default.(int64)
+	// userDescScore is the schema descriptor for score field.
+	userDescScore := userFields[6].Descriptor()
+	// user.DefaultScore holds the default value on creation for the score field.
+	user.DefaultScore = userDescScore.Default.(int)
 	// userDescSettings is the schema descriptor for settings field.
-	userDescSettings := userFields[7].Descriptor()
+	userDescSettings := userFields[11].Descriptor()
 	// user.DefaultSettings holds the default value on creation for the settings field.
 	user.DefaultSettings = userDescSettings.Default.(*types.UserSetting)
 }

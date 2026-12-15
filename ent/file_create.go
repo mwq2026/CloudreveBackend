@@ -15,6 +15,7 @@ import (
 	"github.com/cloudreve/Cloudreve/v4/ent/entity"
 	"github.com/cloudreve/Cloudreve/v4/ent/file"
 	"github.com/cloudreve/Cloudreve/v4/ent/metadata"
+	"github.com/cloudreve/Cloudreve/v4/ent/portalitem"
 	"github.com/cloudreve/Cloudreve/v4/ent/share"
 	"github.com/cloudreve/Cloudreve/v4/ent/storagepolicy"
 	"github.com/cloudreve/Cloudreve/v4/ent/user"
@@ -267,6 +268,21 @@ func (fc *FileCreate) AddDirectLinks(d ...*DirectLink) *FileCreate {
 		ids[i] = d[i].ID
 	}
 	return fc.AddDirectLinkIDs(ids...)
+}
+
+// AddPortalItemIDs adds the "portal_items" edge to the PortalItem entity by IDs.
+func (fc *FileCreate) AddPortalItemIDs(ids ...int) *FileCreate {
+	fc.mutation.AddPortalItemIDs(ids...)
+	return fc
+}
+
+// AddPortalItems adds the "portal_items" edges to the PortalItem entity.
+func (fc *FileCreate) AddPortalItems(p ...*PortalItem) *FileCreate {
+	ids := make([]int, len(p))
+	for i := range p {
+		ids[i] = p[i].ID
+	}
+	return fc.AddPortalItemIDs(ids...)
 }
 
 // Mutation returns the FileMutation object of the builder.
@@ -547,6 +563,22 @@ func (fc *FileCreate) createSpec() (*File, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(directlink.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := fc.mutation.PortalItemsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   file.PortalItemsTable,
+			Columns: []string{file.PortalItemsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(portalitem.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {

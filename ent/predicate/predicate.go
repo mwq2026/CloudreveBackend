@@ -6,6 +6,12 @@ import (
 	"entgo.io/ent/dialect/sql"
 )
 
+// AbuseReport is the predicate function for abusereport builders.
+type AbuseReport func(*sql.Selector)
+
+// AuditEvent is the predicate function for auditevent builders.
+type AuditEvent func(*sql.Selector)
+
 // DavAccount is the predicate function for davaccount builders.
 type DavAccount func(*sql.Selector)
 
@@ -20,6 +26,9 @@ type File func(*sql.Selector)
 
 // FsEvent is the predicate function for fsevent builders.
 type FsEvent func(*sql.Selector)
+
+// GiftCode is the predicate function for giftcode builders.
+type GiftCode func(*sql.Selector)
 
 // Group is the predicate function for group builders.
 type Group func(*sql.Selector)
@@ -36,8 +45,17 @@ type OAuthClient func(*sql.Selector)
 // OAuthGrant is the predicate function for oauthgrant builders.
 type OAuthGrant func(*sql.Selector)
 
+// Order is the predicate function for order builders.
+type Order func(*sql.Selector)
+
 // Passkey is the predicate function for passkey builders.
 type Passkey func(*sql.Selector)
+
+// PortalGroup is the predicate function for portalgroup builders.
+type PortalGroup func(*sql.Selector)
+
+// PortalItem is the predicate function for portalitem builders.
+type PortalItem func(*sql.Selector)
 
 // Setting is the predicate function for setting builders.
 type Setting func(*sql.Selector)
@@ -45,11 +63,17 @@ type Setting func(*sql.Selector)
 // Share is the predicate function for share builders.
 type Share func(*sql.Selector)
 
+// StoragePack is the predicate function for storagepack builders.
+type StoragePack func(*sql.Selector)
+
 // StoragePolicy is the predicate function for storagepolicy builders.
 type StoragePolicy func(*sql.Selector)
 
 // Task is the predicate function for task builders.
 type Task func(*sql.Selector)
+
+// ThirdPartyAuth is the predicate function for thirdpartyauth builders.
+type ThirdPartyAuth func(*sql.Selector)
 
 // User is the predicate function for user builders.
 type User func(*sql.Selector)

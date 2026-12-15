@@ -31,8 +31,16 @@ const (
 	FieldPassword = "password"
 	// FieldStatus holds the string denoting the status field in the database.
 	FieldStatus = "status"
+	// FieldRole holds the string denoting the role field in the database.
+	FieldRole = "role"
 	// FieldStorage holds the string denoting the storage field in the database.
 	FieldStorage = "storage"
+	// FieldScore holds the string denoting the score field in the database.
+	FieldScore = "score"
+	// FieldGroupExpires holds the string denoting the group_expires field in the database.
+	FieldGroupExpires = "group_expires"
+	// FieldPreviousGroupID holds the string denoting the previous_group_id field in the database.
+	FieldPreviousGroupID = "previous_group_id"
 	// FieldTwoFactorSecret holds the string denoting the two_factor_secret field in the database.
 	FieldTwoFactorSecret = "two_factor_secret"
 	// FieldAvatar holds the string denoting the avatar field in the database.
@@ -59,6 +67,14 @@ const (
 	EdgeEntities = "entities"
 	// EdgeOauthGrants holds the string denoting the oauth_grants edge name in mutations.
 	EdgeOauthGrants = "oauth_grants"
+	// EdgeOrders holds the string denoting the orders edge name in mutations.
+	EdgeOrders = "orders"
+	// EdgeStoragePacks holds the string denoting the storage_packs edge name in mutations.
+	EdgeStoragePacks = "storage_packs"
+	// EdgeThirdPartyAuths holds the string denoting the third_party_auths edge name in mutations.
+	EdgeThirdPartyAuths = "third_party_auths"
+	// EdgeAuditEvents holds the string denoting the audit_events edge name in mutations.
+	EdgeAuditEvents = "audit_events"
 	// Table holds the table name of the user in the database.
 	Table = "users"
 	// GroupTable is the table that holds the group relation/edge.
@@ -124,6 +140,34 @@ const (
 	OauthGrantsInverseTable = "oauth_grants"
 	// OauthGrantsColumn is the table column denoting the oauth_grants relation/edge.
 	OauthGrantsColumn = "user_id"
+	// OrdersTable is the table that holds the orders relation/edge.
+	OrdersTable = "orders"
+	// OrdersInverseTable is the table name for the Order entity.
+	// It exists in this package in order to avoid circular dependency with the "order" package.
+	OrdersInverseTable = "orders"
+	// OrdersColumn is the table column denoting the orders relation/edge.
+	OrdersColumn = "user_id"
+	// StoragePacksTable is the table that holds the storage_packs relation/edge.
+	StoragePacksTable = "storage_packs"
+	// StoragePacksInverseTable is the table name for the StoragePack entity.
+	// It exists in this package in order to avoid circular dependency with the "storagepack" package.
+	StoragePacksInverseTable = "storage_packs"
+	// StoragePacksColumn is the table column denoting the storage_packs relation/edge.
+	StoragePacksColumn = "user_id"
+	// ThirdPartyAuthsTable is the table that holds the third_party_auths relation/edge.
+	ThirdPartyAuthsTable = "third_party_auths"
+	// ThirdPartyAuthsInverseTable is the table name for the ThirdPartyAuth entity.
+	// It exists in this package in order to avoid circular dependency with the "thirdpartyauth" package.
+	ThirdPartyAuthsInverseTable = "third_party_auths"
+	// ThirdPartyAuthsColumn is the table column denoting the third_party_auths relation/edge.
+	ThirdPartyAuthsColumn = "user_id"
+	// AuditEventsTable is the table that holds the audit_events relation/edge.
+	AuditEventsTable = "audit_events"
+	// AuditEventsInverseTable is the table name for the AuditEvent entity.
+	// It exists in this package in order to avoid circular dependency with the "auditevent" package.
+	AuditEventsInverseTable = "audit_events"
+	// AuditEventsColumn is the table column denoting the audit_events relation/edge.
+	AuditEventsColumn = "user_id"
 )
 
 // Columns holds all SQL columns for user fields.
@@ -136,7 +180,11 @@ var Columns = []string{
 	FieldNick,
 	FieldPassword,
 	FieldStatus,
+	FieldRole,
 	FieldStorage,
+	FieldScore,
+	FieldGroupExpires,
+	FieldPreviousGroupID,
 	FieldTwoFactorSecret,
 	FieldAvatar,
 	FieldSettings,
@@ -173,6 +221,8 @@ var (
 	NickValidator func(string) error
 	// DefaultStorage holds the default value on creation for the "storage" field.
 	DefaultStorage int64
+	// DefaultScore holds the default value on creation for the "score" field.
+	DefaultScore int
 	// DefaultSettings holds the default value on creation for the "settings" field.
 	DefaultSettings *types.UserSetting
 )
@@ -202,6 +252,32 @@ func StatusValidator(s Status) error {
 		return nil
 	default:
 		return fmt.Errorf("user: invalid enum value for status field: %q", s)
+	}
+}
+
+// Role defines the type for the "role" enum field.
+type Role string
+
+// RoleStandard is the default value of the Role enum.
+const DefaultRole = RoleStandard
+
+// Role values.
+const (
+	RoleStandard      Role = "standard"
+	RolePreviewViewer Role = "preview_viewer"
+)
+
+func (r Role) String() string {
+	return string(r)
+}
+
+// RoleValidator is a validator for the "role" field enum values. It is called by the builders before save.
+func RoleValidator(r Role) error {
+	switch r {
+	case RoleStandard, RolePreviewViewer:
+		return nil
+	default:
+		return fmt.Errorf("user: invalid enum value for role field: %q", r)
 	}
 }
 
@@ -248,9 +324,29 @@ func ByStatus(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldStatus, opts...).ToFunc()
 }
 
+// ByRole orders the results by the role field.
+func ByRole(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldRole, opts...).ToFunc()
+}
+
 // ByStorage orders the results by the storage field.
 func ByStorage(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldStorage, opts...).ToFunc()
+}
+
+// ByScore orders the results by the score field.
+func ByScore(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldScore, opts...).ToFunc()
+}
+
+// ByGroupExpires orders the results by the group_expires field.
+func ByGroupExpires(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldGroupExpires, opts...).ToFunc()
+}
+
+// ByPreviousGroupID orders the results by the previous_group_id field.
+func ByPreviousGroupID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldPreviousGroupID, opts...).ToFunc()
 }
 
 // ByTwoFactorSecret orders the results by the two_factor_secret field.
@@ -386,6 +482,62 @@ func ByOauthGrants(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 		sqlgraph.OrderByNeighborTerms(s, newOauthGrantsStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
+
+// ByOrdersCount orders the results by orders count.
+func ByOrdersCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newOrdersStep(), opts...)
+	}
+}
+
+// ByOrders orders the results by orders terms.
+func ByOrders(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newOrdersStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByStoragePacksCount orders the results by storage_packs count.
+func ByStoragePacksCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newStoragePacksStep(), opts...)
+	}
+}
+
+// ByStoragePacks orders the results by storage_packs terms.
+func ByStoragePacks(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newStoragePacksStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByThirdPartyAuthsCount orders the results by third_party_auths count.
+func ByThirdPartyAuthsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newThirdPartyAuthsStep(), opts...)
+	}
+}
+
+// ByThirdPartyAuths orders the results by third_party_auths terms.
+func ByThirdPartyAuths(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newThirdPartyAuthsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByAuditEventsCount orders the results by audit_events count.
+func ByAuditEventsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newAuditEventsStep(), opts...)
+	}
+}
+
+// ByAuditEvents orders the results by audit_events terms.
+func ByAuditEvents(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newAuditEventsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
 func newGroupStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -447,5 +599,33 @@ func newOauthGrantsStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(OauthGrantsInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, OauthGrantsTable, OauthGrantsColumn),
+	)
+}
+func newOrdersStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(OrdersInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, OrdersTable, OrdersColumn),
+	)
+}
+func newStoragePacksStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(StoragePacksInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, StoragePacksTable, StoragePacksColumn),
+	)
+}
+func newThirdPartyAuthsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(ThirdPartyAuthsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, ThirdPartyAuthsTable, ThirdPartyAuthsColumn),
+	)
+}
+func newAuditEventsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(AuditEventsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, AuditEventsTable, AuditEventsColumn),
 	)
 }

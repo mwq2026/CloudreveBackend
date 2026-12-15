@@ -27,6 +27,8 @@ const (
 	FieldViews = "views"
 	// FieldDownloads holds the string denoting the downloads field in the database.
 	FieldDownloads = "downloads"
+	// FieldPrice holds the string denoting the price field in the database.
+	FieldPrice = "price"
 	// FieldExpires holds the string denoting the expires field in the database.
 	FieldExpires = "expires"
 	// FieldRemainDownloads holds the string denoting the remain_downloads field in the database.
@@ -64,6 +66,7 @@ var Columns = []string{
 	FieldPassword,
 	FieldViews,
 	FieldDownloads,
+	FieldPrice,
 	FieldExpires,
 	FieldRemainDownloads,
 	FieldProps,
@@ -109,6 +112,8 @@ var (
 	DefaultViews int
 	// DefaultDownloads holds the default value on creation for the "downloads" field.
 	DefaultDownloads int
+	// DefaultPrice holds the default value on creation for the "price" field.
+	DefaultPrice int
 )
 
 // OrderOption defines the ordering options for the Share queries.
@@ -147,6 +152,11 @@ func ByViews(opts ...sql.OrderTermOption) OrderOption {
 // ByDownloads orders the results by the downloads field.
 func ByDownloads(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldDownloads, opts...).ToFunc()
+}
+
+// ByPrice orders the results by the price field.
+func ByPrice(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldPrice, opts...).ToFunc()
 }
 
 // ByExpires orders the results by the expires field.

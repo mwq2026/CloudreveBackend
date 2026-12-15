@@ -109,6 +109,20 @@ func (sc *ShareCreate) SetNillableDownloads(i *int) *ShareCreate {
 	return sc
 }
 
+// SetPrice sets the "price" field.
+func (sc *ShareCreate) SetPrice(i int) *ShareCreate {
+	sc.mutation.SetPrice(i)
+	return sc
+}
+
+// SetNillablePrice sets the "price" field if the given value is not nil.
+func (sc *ShareCreate) SetNillablePrice(i *int) *ShareCreate {
+	if i != nil {
+		sc.SetPrice(*i)
+	}
+	return sc
+}
+
 // SetExpires sets the "expires" field.
 func (sc *ShareCreate) SetExpires(t time.Time) *ShareCreate {
 	sc.mutation.SetExpires(t)
@@ -240,6 +254,10 @@ func (sc *ShareCreate) defaults() error {
 		v := share.DefaultDownloads
 		sc.mutation.SetDownloads(v)
 	}
+	if _, ok := sc.mutation.Price(); !ok {
+		v := share.DefaultPrice
+		sc.mutation.SetPrice(v)
+	}
 	return nil
 }
 
@@ -256,6 +274,9 @@ func (sc *ShareCreate) check() error {
 	}
 	if _, ok := sc.mutation.Downloads(); !ok {
 		return &ValidationError{Name: "downloads", err: errors.New(`ent: missing required field "Share.downloads"`)}
+	}
+	if _, ok := sc.mutation.Price(); !ok {
+		return &ValidationError{Name: "price", err: errors.New(`ent: missing required field "Share.price"`)}
 	}
 	return nil
 }
@@ -314,6 +335,10 @@ func (sc *ShareCreate) createSpec() (*Share, *sqlgraph.CreateSpec) {
 	if value, ok := sc.mutation.Downloads(); ok {
 		_spec.SetField(share.FieldDownloads, field.TypeInt, value)
 		_node.Downloads = value
+	}
+	if value, ok := sc.mutation.Price(); ok {
+		_spec.SetField(share.FieldPrice, field.TypeInt, value)
+		_node.Price = value
 	}
 	if value, ok := sc.mutation.Expires(); ok {
 		_spec.SetField(share.FieldExpires, field.TypeTime, value)
@@ -494,6 +519,24 @@ func (u *ShareUpsert) UpdateDownloads() *ShareUpsert {
 // AddDownloads adds v to the "downloads" field.
 func (u *ShareUpsert) AddDownloads(v int) *ShareUpsert {
 	u.Add(share.FieldDownloads, v)
+	return u
+}
+
+// SetPrice sets the "price" field.
+func (u *ShareUpsert) SetPrice(v int) *ShareUpsert {
+	u.Set(share.FieldPrice, v)
+	return u
+}
+
+// UpdatePrice sets the "price" field to the value that was provided on create.
+func (u *ShareUpsert) UpdatePrice() *ShareUpsert {
+	u.SetExcluded(share.FieldPrice)
+	return u
+}
+
+// AddPrice adds v to the "price" field.
+func (u *ShareUpsert) AddPrice(v int) *ShareUpsert {
+	u.Add(share.FieldPrice, v)
 	return u
 }
 
@@ -697,6 +740,27 @@ func (u *ShareUpsertOne) AddDownloads(v int) *ShareUpsertOne {
 func (u *ShareUpsertOne) UpdateDownloads() *ShareUpsertOne {
 	return u.Update(func(s *ShareUpsert) {
 		s.UpdateDownloads()
+	})
+}
+
+// SetPrice sets the "price" field.
+func (u *ShareUpsertOne) SetPrice(v int) *ShareUpsertOne {
+	return u.Update(func(s *ShareUpsert) {
+		s.SetPrice(v)
+	})
+}
+
+// AddPrice adds v to the "price" field.
+func (u *ShareUpsertOne) AddPrice(v int) *ShareUpsertOne {
+	return u.Update(func(s *ShareUpsert) {
+		s.AddPrice(v)
+	})
+}
+
+// UpdatePrice sets the "price" field to the value that was provided on create.
+func (u *ShareUpsertOne) UpdatePrice() *ShareUpsertOne {
+	return u.Update(func(s *ShareUpsert) {
+		s.UpdatePrice()
 	})
 }
 
@@ -1081,6 +1145,27 @@ func (u *ShareUpsertBulk) AddDownloads(v int) *ShareUpsertBulk {
 func (u *ShareUpsertBulk) UpdateDownloads() *ShareUpsertBulk {
 	return u.Update(func(s *ShareUpsert) {
 		s.UpdateDownloads()
+	})
+}
+
+// SetPrice sets the "price" field.
+func (u *ShareUpsertBulk) SetPrice(v int) *ShareUpsertBulk {
+	return u.Update(func(s *ShareUpsert) {
+		s.SetPrice(v)
+	})
+}
+
+// AddPrice adds v to the "price" field.
+func (u *ShareUpsertBulk) AddPrice(v int) *ShareUpsertBulk {
+	return u.Update(func(s *ShareUpsert) {
+		s.AddPrice(v)
+	})
+}
+
+// UpdatePrice sets the "price" field to the value that was provided on create.
+func (u *ShareUpsertBulk) UpdatePrice() *ShareUpsertBulk {
+	return u.Update(func(s *ShareUpsert) {
+		s.UpdatePrice()
 	})
 }
 
